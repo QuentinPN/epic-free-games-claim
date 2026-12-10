@@ -40,5 +40,23 @@
     "c": [
       "Copiez-le ou réessayez"
     ]
+  },
+  "screenshot-6-claims": {
+    "h": "Chaque jeu, jour après jour",
+    "s": "Ce qui a été récupéré, ce qui a été manqué et pourquoi, et les codes encore à utiliser.",
+    "c": [
+      "Par jour, semaine, mois ou année",
+      "Récupérés, manqués et codes à utiliser",
+      "Pourquoi un jeu a été manqué"
+    ]
+  },
+  "screenshot-7-connections": {
+    "h": "Vos connexions aux boutiques d'un coup d'œil",
+    "s": "Où vous êtes connecté, l'accès au site de chaque boutique et un lien pour vous reconnecter.",
+    "c": [
+      "Ouvre la page de connexion de la boutique",
+      "L'accès au site accordé",
+      "Repère une boutique déconnectée"
+    ]
   }
 }

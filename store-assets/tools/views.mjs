@@ -11,9 +11,11 @@ const GAMES = {
     gogGames: [],
 };
 
-// A long-time user: every store on and signed in, what's new already seen.
+// A long-time user: every store on and signed in, what's new already seen
+// (whatsNewSeen: WHATS_NEW_VERSION in wxt-dev-wxt/entrypoints/utils/whatsNew.ts).
 export const BASE = {
     ...GAMES,
+    whatsNewSeen: "4.0",
     active: true,
     counter: 128,
     claimFrequency: "daily",
@@ -35,7 +37,7 @@ export const VIEWS = {
     },
     "popup-library": {
         data: { activeTab: "free-games", visiblePlatforms: ["Epic Games"], epicClaimed: ["p/death-stranding"] },
-        targets: { until: ".game-meta", upcoming: ".game-upcoming", library: ".game-claimed" },
+        targets: { until: ".game-meta", upcoming: ".upcoming-section .game-card", library: ".game-claimed" },
     },
     "popup-settings": {
         data: { activeTab: "main", primeGamingCheck: false, indieGalaLoggedIn: false },
@@ -45,7 +47,8 @@ export const VIEWS = {
         },
     },
     "popup-prime": {
-        data: { activeTab: "main", steamCheck: false, indieGalaCheck: false },
+        // Epic off too: its own options would push the Prime ones out of the image.
+        data: { activeTab: "main", steamCheck: false, epicCheck: false, indieGalaCheck: false },
         targets: { grid: ".option-grid", prime: ".platform-group:last-child .login-status" },
     },
     "popup-pending": {
@@ -55,7 +58,57 @@ export const VIEWS = {
         },
         targets: { actions: ".pending-redemption-actions" },
     },
+    "popup-claims": {
+        data: { activeTab: "claims", claimsPeriod: "weekly", claimHistory: claimHistory() },
+        targets: { periods: ".filter-bar:nth-child(2)", stats: ".claims-stats", missed: ".game-status.missed" },
+    },
+    "popup-connections": {
+        data: { activeTab: "connections", indieGalaLoggedIn: false },
+        targets: {
+            signedOut: ".connection-state.signedOut", access: ".connection-access",
+            link: ".connection-row:first-child .connection-link",
+        },
+    },
 };
+
+// The Claims tab's week, one of each status it shows: today a claim and a missed game
+// (the part of the tab the image shows), yesterday a code to redeem and two claims.
+// On a Monday all of it is today's, so it stays in the current week.
+function claimHistory(now = new Date()) {
+    const at = (daysAgo, hour) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo, hour).toISOString();
+    const yesterday = now.getDay() === 1 ? 0 : 1;
+    const art = (game) => ({ imageUrl: game.img, description: game.description });
+    const [gta, deathStranding] = showcase.epicGames;
+    const [witch] = showcase.indieGalaGames;
+    const [shogun] = showcase.steamGames;
+    const code = showcase.pendingRedemption;
+    return [
+        {
+            platform: "Epic Games", gameId: "p/grand-theft-auto-v", title: gta.title, url: gta.link,
+            firstSeenAt: at(0, 10), updatedAt: at(0, 10), status: "claimed", ...art(gta),
+        },
+        {
+            platform: "IndieGala", gameId: "my-darkest-witch", title: witch.title, url: witch.link,
+            firstSeenAt: at(0, 9), updatedAt: at(0, 9), status: "notClaimed",
+            reason: "historyReasonSignedOut", ...art(witch),
+        },
+        {
+            platform: "Prime Gaming", gameId: `title:${code.title}`, title: code.title,
+            url: "https://luna.amazon.com/claims/home", firstSeenAt: at(yesterday, 9), updatedAt: at(yesterday, 9),
+            status: "codePending", code: code.code, redeemPlatform: "GOG", redeemUrl: code.redeemUrl,
+            // Fallout: New Vegas's Steam header, like the other covers.
+            imageUrl: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22380/header.jpg",
+        },
+        {
+            platform: "Epic Games", gameId: "p/death-stranding", title: deathStranding.title, url: deathStranding.link,
+            firstSeenAt: at(yesterday, 8), updatedAt: at(yesterday, 8), status: "claimed", ...art(deathStranding),
+        },
+        {
+            platform: "Steam", gameId: "app/34330", title: shogun.title, url: shogun.link,
+            firstSeenAt: at(yesterday, 7), updatedAt: at(yesterday, 7), status: "claimed", ...art(shogun),
+        },
+    ];
+}
 
 // Fill the popup's storage with BASE plus the view's own values.
 export function viewStorage(view) {

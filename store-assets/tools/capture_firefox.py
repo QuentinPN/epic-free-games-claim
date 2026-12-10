@@ -8,21 +8,25 @@ Run from wxt-dev-wxt/ after `npm run build:firefox`:
 The add-on is installed from a copy without its background (nothing is checked or
 claimed) and with its optional hosts granted, as a user who turned every store on.
 """
+import io
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
 
 from PIL import Image
 from selenium import webdriver
-from selenium.webdriver.common.by import By
 
 TOOLS = Path(__file__).resolve().parent
 OUT_DIR = TOOLS.parent / "raw-ui" / "firefox"
 DIST_DIR = Path("dist/firefox-mv2").resolve()
-FIREFOX = "/Applications/Firefox.app/Contents/MacOS/firefox"
+FIREFOX = {
+    "darwin": "/Applications/Firefox.app/Contents/MacOS/firefox",
+    "win32": r"C:\Program Files\Mozilla Firefox\firefox.exe",
+}.get(sys.platform, "firefox")
 SCALE = 2
 POPUP_MAX_HEIGHT = 600
 
@@ -39,6 +43,10 @@ return Object.fromEntries(Object.entries(targets).map(([key, selector]) => {
     return [key, { x, y, w: width, h: height }];
 }));
 """
+APP_BOX = """
+const r = document.querySelector(".App").getBoundingClientRect();
+return [r.x + scrollX, r.y + scrollY, r.width, r.height];
+"""
 IMAGES_LOADED = "return [...document.images].every((img) => img.complete);"
 
 
@@ -46,13 +54,13 @@ def prepare_extension(work_dir: Path) -> tuple[Path, str]:
     ext_dir = work_dir / "ext"
     shutil.copytree(DIST_DIR, ext_dir)
     manifest_path = ext_dir / "manifest.json"
-    manifest = json.loads(manifest_path.read_text())
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest.pop("background", None)
     manifest.pop("content_scripts", None)
     optional = manifest.pop("optional_permissions", [])
     granted = [o for o in optional if "luna.amazon." not in o or o == "https://luna.amazon.com/*"]
     manifest["permissions"] = manifest["permissions"] + granted
-    manifest_path.write_text(json.dumps(manifest))
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     return ext_dir, manifest["browser_specific_settings"]["gecko"]["id"]
 
 
@@ -69,19 +77,23 @@ def capture_view(driver, url: str, name: str, view: dict) -> dict:
     driver.get(url)
     time.sleep(1.5)
     wait_for(driver, IMAGES_LOADED)
+    # The popup scrolls in #root past 600 px; Windows draws a classic scrollbar there
+    # (Chrome's captures hide theirs too).
+    driver.execute_script('document.getElementById("root").style.scrollbarWidth = "none";')
     time.sleep(0.5)
     rects = driver.execute_script(RECTS, view["targets"])
     shot = OUT_DIR / f"{name}.png"
-    driver.find_element(By.CSS_SELECTOR, ".App").screenshot(str(shot))
+    # The page, cut to the popup: an element screenshot of a popup taller than its
+    # 600 px scroll box comes back scrolled to its end.
+    page = Image.open(io.BytesIO(driver.get_full_page_screenshot_as_png()))
+    x, y, w, h = (round(v * SCALE) for v in driver.execute_script(APP_BOX))
     # Firefox caps a popup at 600 px, like Chrome.
-    with Image.open(shot) as image:
-        height = min(image.height, POPUP_MAX_HEIGHT * SCALE)
-        image.crop((0, 0, image.width, height)).save(shot)
+    page.crop((x, y, x + w, y + min(h, POPUP_MAX_HEIGHT * SCALE))).save(shot)
     return rects
 
 
 def main() -> None:
-    views = json.loads(subprocess.check_output(["node", str(TOOLS / "views.mjs")]))
+    views = json.loads(subprocess.check_output(["node", str(TOOLS / "views.mjs")], text=True, encoding="utf-8"))
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     work_dir = Path(tempfile.mkdtemp(prefix="fgc-capture-firefox-"))
     ext_dir, addon_id = prepare_extension(work_dir)
@@ -91,6 +103,8 @@ def main() -> None:
     options.add_argument("-headless")
     options.set_preference("layout.css.devPixelsPerPx", str(SCALE))
     options.set_preference("intl.accept_languages", "en-US")
+    # A localized Firefox (e.g. Windows' French build) would show the popup in its own language.
+    options.set_preference("intl.locale.requested", "en-US")
     options.set_preference("ui.useOverlayScrollbars", 1)
     driver = webdriver.Firefox(options=options)
     rects = {}
@@ -112,7 +126,7 @@ def main() -> None:
         driver.quit()
         shutil.rmtree(work_dir, ignore_errors=True)
 
-    (OUT_DIR / "rects.js").write_text(f"window.RECTS = {json.dumps(rects, indent=1)};\n")
+    (OUT_DIR / "rects.js").write_text(f"window.RECTS = {json.dumps(rects, indent=1)};\n", encoding="utf-8")
     missing = [f"{file}:{key}" for file, targets in rects.items() for key, rect in targets.items() if not rect]
     print(json.dumps({"files": sorted(p.name for p in OUT_DIR.iterdir()), "missing": missing}))
 
