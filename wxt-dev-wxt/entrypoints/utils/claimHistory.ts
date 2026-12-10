@@ -119,15 +119,12 @@ export function claimHistoryGameId(platform: Platforms, url: string, title?: str
 }
 
 // A status only moves on toward the game being had, so a late or repeated
-// report can't undo a claim. Short of that, a step back is taken only for a
-// new reason (a pending code whose redeem then failed for another reason).
+// report can't undo a claim or hide a pending code (a code's redeem failing
+// for another reason still leaves it pending).
 const STATUS_RANK: Record<ClaimStatus, number> = { notClaimed: 0, codePending: 1, claimed: 2, codeRedeemed: 3 };
-const FINAL_STATUSES: readonly ClaimStatus[] = ["claimed", "codeRedeemed"];
 
 function isAcceptedChange(entry: ClaimHistoryEntry, update: ClaimHistoryUpdate): boolean {
-    if (STATUS_RANK[update.status] >= STATUS_RANK[entry.status]) return true;
-    if (FINAL_STATUSES.includes(entry.status)) return false;
-    return update.reason !== undefined && update.reason !== entry.reason;
+    return STATUS_RANK[update.status] >= STATUS_RANK[entry.status];
 }
 
 const COMPARED_FIELDS = ["status", "reason", "code", "redeemPlatform", "redeemUrl"] as const;
@@ -186,7 +183,16 @@ export function applyClaimUpdates(
 ): readonly ClaimHistoryEntry[] {
     const at = now.toISOString();
     const next = updates.reduce((entries, update) => applyClaimUpdate(entries, update, at), history);
-    return next.length > CLAIM_HISTORY_MAX_ENTRIES ? next.slice(-CLAIM_HISTORY_MAX_ENTRIES) : next;
+    return capEntries(next);
+}
+
+// Drops the oldest updates, keeping a pending code (the only copy of it)
+// unless those alone exceed the cap.
+function capEntries(entries: readonly ClaimHistoryEntry[]): readonly ClaimHistoryEntry[] {
+    let excess = entries.length - CLAIM_HISTORY_MAX_ENTRIES;
+    if (excess <= 0) return entries;
+    const withoutOthers = entries.filter((entry) => entry.status === "codePending" || excess-- <= 0);
+    return withoutOthers.slice(-CLAIM_HISTORY_MAX_ENTRIES);
 }
 
 type Updates = ClaimHistoryUpdate | readonly ClaimHistoryUpdate[] | null;

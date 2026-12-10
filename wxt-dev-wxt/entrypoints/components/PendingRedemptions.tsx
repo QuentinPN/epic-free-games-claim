@@ -4,6 +4,7 @@ import {
     PENDING_REDEMPTIONS_STORAGE_KEY,
     PendingRedemption,
     pendingRedemptionKey,
+    removePendingRedemption,
 } from "@/entrypoints/utils/pendingRedemptions.ts";
 import Icon from "@/entrypoints/components/Icon.tsx";
 import {t} from "@/entrypoints/utils/i18n.ts";
@@ -20,7 +21,9 @@ function PendingRedemptions() {
     if (pending.length === 0) return null;
 
     function handleDismiss(key: string) {
-        setPending(pending.filter((entry) => pendingRedemptionKey(entry) !== key));
+        const dismissed = pending.find((entry) => pendingRedemptionKey(entry) === key);
+        if (dismissed?.code) void removePendingRedemption(dismissed.code);
+        else setPending(pending.filter((entry) => pendingRedemptionKey(entry) !== key));
     }
 
     return (

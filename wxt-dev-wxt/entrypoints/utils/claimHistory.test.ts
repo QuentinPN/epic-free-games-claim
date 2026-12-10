@@ -57,14 +57,12 @@ describe('applyClaimUpdates', () => {
         expect(history[0].status).toBe('claimed');
     });
 
-    it('steps a status back only for a new reason', () => {
+    it('keeps a pending code pending when a later report fails for another reason', () => {
         const pending = seed({ code: 'KEY-1', platform: Platforms.IndieGala, url: 'https://store.steampowered.com/account/registerkey?key=KEY-1', title: 'Key', status: 'codePending', reason: 'pendingReasonSteamFailed' });
 
-        const sameReason = apply(pending, { code: 'KEY-1', status: 'notClaimed', reason: 'pendingReasonSteamFailed' });
-        const newReason = apply(pending, { code: 'KEY-1', status: 'notClaimed', reason: 'historyReasonEnded' });
+        const history = apply(pending, { code: 'KEY-1', status: 'notClaimed', reason: 'historyReasonEnded' });
 
-        expect(sameReason[0].status).toBe('codePending');
-        expect(newReason[0]).toMatchObject({ status: 'notClaimed', reason: 'historyReasonEnded' });
+        expect(history[0].status).toBe('codePending');
     });
 
     it('finds a code by the code alone, as a redeem page reports it', () => {
@@ -207,5 +205,18 @@ describe('redeemLink', () => {
 
     it('has nowhere to go without a known store or page', () => {
         expect(redeemLink({ title: 'Game', code: 'X' })).toBeNull();
+    });
+
+    it('evicts other entries before an unredeemed pending code', () => {
+        const pending: ClaimHistoryUpdate = { code: 'KEY-1', platform: Platforms.IndieGala, url: 'https://store.steampowered.com/account/registerkey?key=KEY-1', title: 'Key', status: 'codePending' };
+        const others: ClaimHistoryUpdate[] = Array.from({ length: CLAIM_HISTORY_MAX_ENTRIES }, (_, i) => (
+            { platform: Platforms.Steam, url: `https://store.steampowered.com/app/${i}/`, title: `Game ${i}`, status: 'claimed' }
+        ));
+
+        const history = applyClaimUpdates([], [pending, ...others], LATER);
+
+        expect(history).toHaveLength(CLAIM_HISTORY_MAX_ENTRIES);
+        expect(history.some((entry) => entry.code === 'KEY-1')).toBe(true);
+        expect(history.some((entry) => entry.title === 'Game 0')).toBe(false);
     });
 });
