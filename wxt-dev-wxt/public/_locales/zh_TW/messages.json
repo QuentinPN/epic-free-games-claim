@@ -615,9 +615,6 @@
   "claimsCodesToRedeem": {
     "message": "待兌換序號"
   },
-  "claimsEmpty": {
-    "message": "此時間範圍內沒有領取或錯過的遊戲。"
-  },
   "claimsCodePending": {
     "message": "待兌換"
   },
@@ -632,6 +629,36 @@
   },
   "claimsRedeemCopiesCode": {
     "message": "按「兌換」會複製序號：請貼到頁面中。"
+  },
+  "claimsStatusClaimed": {
+    "message": "已自動領取"
+  },
+  "claimsStatusNotClaimed": {
+    "message": "未領取"
+  },
+  "claimsToday": {
+    "message": "今天"
+  },
+  "claimsYesterday": {
+    "message": "昨天"
+  },
+  "claimsEmptyDaily": {
+    "message": "這一天沒有領取或錯過的遊戲。"
+  },
+  "claimsEmptyWeekly": {
+    "message": "這一週沒有領取或錯過的遊戲。"
+  },
+  "claimsEmptyMonthly": {
+    "message": "這個月沒有領取或錯過的遊戲。"
+  },
+  "claimsEmptyYearly": {
+    "message": "這一年沒有領取或錯過的遊戲。"
+  },
+  "claimsFilterEmpty": {
+    "message": "沒有符合這些篩選條件的遊戲。"
+  },
+  "claimsStatusFilterLabel": {
+    "message": "依結果篩選"
   },
   "historyReasonUnconfirmed": {
     "message": "商店頁面未確認領取"

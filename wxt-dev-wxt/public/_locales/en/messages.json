@@ -650,19 +650,15 @@
   },
   "claimsClaimed": {
     "message": "Claimed",
-    "description": "Claims tab: label under the number of games claimed in the period, and heading of their list."
+    "description": "Claims tab: label next to the number of games claimed in the period; the button also shows only those."
   },
   "claimsNotClaimed": {
     "message": "Not claimed",
-    "description": "Claims tab: label under the number of games the stores offered that the extension didn't get in the period, and heading of their list."
+    "description": "Claims tab: label next to the number of games the stores offered that the extension didn't get in the period; the button also shows only those."
   },
   "claimsCodesToRedeem": {
     "message": "Codes to redeem",
-    "description": "Claims tab: label under the number of codes and keys the user still has to redeem."
-  },
-  "claimsEmpty": {
-    "message": "Nothing was claimed or missed in this period.",
-    "description": "Claims tab: shown when nothing was claimed or missed in the period shown."
+    "description": "Claims tab: label next to the number of codes and keys the user still has to redeem; the button also shows only those."
   },
   "claimsCodePending": {
     "message": "Code to redeem",
@@ -683,6 +679,46 @@
   "claimsRedeemCopiesCode": {
     "message": "Redeem copies the code: paste it on the page.",
     "description": "Claims tab, under a code whose store's redeem page can't be opened with the code filled in. Redeem is the link next to it."
+  },
+  "claimsStatusClaimed": {
+    "message": "Claimed automatically",
+    "description": "Claims tab, coloured status line under a game the extension claimed (or found already on the account)."
+  },
+  "claimsStatusNotClaimed": {
+    "message": "Not claimed",
+    "description": "Claims tab, coloured status line under a game the extension did not get, followed by why."
+  },
+  "claimsToday": {
+    "message": "Today",
+    "description": "Claims tab: heading above the games of today, in a week, month or year."
+  },
+  "claimsYesterday": {
+    "message": "Yesterday",
+    "description": "Claims tab: heading above the games of yesterday, in a week, month or year."
+  },
+  "claimsEmptyDaily": {
+    "message": "Nothing was claimed or missed on this day.",
+    "description": "Claims tab: shown when nothing was claimed or missed in the day shown (today or an earlier day)."
+  },
+  "claimsEmptyWeekly": {
+    "message": "Nothing was claimed or missed in this week.",
+    "description": "Claims tab: shown when nothing was claimed or missed in the week shown (this week or an earlier one)."
+  },
+  "claimsEmptyMonthly": {
+    "message": "Nothing was claimed or missed in this month.",
+    "description": "Claims tab: shown when nothing was claimed or missed in the month shown (this month or an earlier one)."
+  },
+  "claimsEmptyYearly": {
+    "message": "Nothing was claimed or missed in this year.",
+    "description": "Claims tab: shown when nothing was claimed or missed in the year shown (this year or an earlier one)."
+  },
+  "claimsFilterEmpty": {
+    "message": "No games match these filters.",
+    "description": "Claims tab: shown when the store and result filters hide every game of the period."
+  },
+  "claimsStatusFilterLabel": {
+    "message": "Filter by result",
+    "description": "Claims tab: screen-reader name for the row of counts (Claimed, Not claimed, Codes to redeem) that also filter the list."
   },
   "historyReasonUnconfirmed": {
     "message": "The store page never confirmed the claim",

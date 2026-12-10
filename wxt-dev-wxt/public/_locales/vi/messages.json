@@ -615,9 +615,6 @@
   "claimsCodesToRedeem": {
     "message": "Mã cần đổi"
   },
-  "claimsEmpty": {
-    "message": "Không có game nào được nhận hay bị lỡ trong khoảng này."
-  },
   "claimsCodePending": {
     "message": "Mã cần đổi"
   },
@@ -632,6 +629,36 @@
   },
   "claimsRedeemCopiesCode": {
     "message": "Đổi mã sẽ sao chép mã: hãy dán vào trang."
+  },
+  "claimsStatusClaimed": {
+    "message": "Đã tự động nhận"
+  },
+  "claimsStatusNotClaimed": {
+    "message": "Chưa nhận được"
+  },
+  "claimsToday": {
+    "message": "Hôm nay"
+  },
+  "claimsYesterday": {
+    "message": "Hôm qua"
+  },
+  "claimsEmptyDaily": {
+    "message": "Không có game nào được nhận hay bị lỡ trong ngày này."
+  },
+  "claimsEmptyWeekly": {
+    "message": "Không có game nào được nhận hay bị lỡ trong tuần này."
+  },
+  "claimsEmptyMonthly": {
+    "message": "Không có game nào được nhận hay bị lỡ trong tháng này."
+  },
+  "claimsEmptyYearly": {
+    "message": "Không có game nào được nhận hay bị lỡ trong năm này."
+  },
+  "claimsFilterEmpty": {
+    "message": "Không có game nào khớp các bộ lọc này."
+  },
+  "claimsStatusFilterLabel": {
+    "message": "Lọc theo kết quả"
   },
   "historyReasonUnconfirmed": {
     "message": "Trang cửa hàng chưa xác nhận đã nhận"

@@ -3,6 +3,7 @@ import {ManualClaimBtn} from "@/entrypoints/components/ManualClaimBtn.tsx";
 import PendingRedemptions from "@/entrypoints/components/PendingRedemptions.tsx";
 import {useStorage, useStorageValue} from "@/entrypoints/hooks/useStorage.ts";
 import {FreeGame} from "@/entrypoints/types/freeGame.ts";
+import {useGameLists} from "@/entrypoints/hooks/useGameLists.ts";
 import PlatformFilter, {ALL_PLATFORMS} from "@/entrypoints/components/PlatformFilter.tsx";
 import {Platforms} from "@/entrypoints/enums/platforms.ts";
 import {EPIC_CLAIMED_KEY, withEpicClaimStatus} from "@/entrypoints/utils/epicGames.ts";
@@ -11,24 +12,17 @@ import {CLAIM_HISTORY_KEY, ClaimHistoryEntry, withHistoryClaimStatus} from "@/en
 import {t} from "@/entrypoints/utils/i18n.ts";
 
 function GamesList() {
-    // The game lists are read-only and live: the background writes them (the
-    // install listing may still be running while the popup opens), and
-    // useStorage would write what it read back over a newer list.
-    const steamGames = useStorageValue<FreeGame[]>("steamGames") ?? [];
-    const listedEpicGames = useStorageValue<FreeGame[]>("epicGames") ?? [];
+    const lists = useGameLists();
     const epicClaimed = useStorageValue<string[]>(EPIC_CLAIMED_KEY);
-    const epicGames = withEpicClaimStatus(listedEpicGames, epicClaimed ?? []);
-    const gogGames = useStorageValue<FreeGame[]>("gogGames") ?? [];
-    const indieGalaGames = useStorageValue<FreeGame[]>("indieGalaGames") ?? [];
-    const primeGamingGames = useStorageValue<FreeGame[]>("primeGamingGames") ?? [];
+    const epicGames = withEpicClaimStatus(lists.epic, epicClaimed ?? []);
     const history = useStorageValue<ClaimHistoryEntry[]>(CLAIM_HISTORY_KEY) ?? [];
     // Only what is free now or soon: a stored list can still hold giveaways
     // that have ended (see withoutEnded). Claimed as the Claims tab has it.
     const freeGames = withHistoryClaimStatus(
-        withoutEnded([...epicGames, ...primeGamingGames, ...steamGames, ...gogGames, ...indieGalaGames]),
+        withoutEnded([...epicGames, ...lists.primeGaming, ...lists.steam, ...lists.gog, ...lists.indieGala]),
         history,
     );
-    const futureGames = withoutEnded(useStorageValue<FreeGame[]>("futureGames") ?? []);
+    const futureGames = withoutEnded(lists.future);
     const [showFutureGames, setShowFutureGames] = useStorage<boolean>("showFutureGames", true);
     // Defaults to every platform so existing users see no change until they
     // actually touch the filter.

@@ -2,16 +2,22 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing';
 import { Platforms } from '@/entrypoints/enums/platforms.ts';
-import { FreeGame } from '@/entrypoints/types/freeGame.ts';
+import { FALLBACK_GAME_IMAGE, FreeGame } from '@/entrypoints/types/freeGame.ts';
 import { getStorageItem } from '@/entrypoints/hooks/useStorage.ts';
 import {
     applyClaimUpdates,
     CLAIM_HISTORY_KEY,
     CLAIM_HISTORY_MAX_ENTRIES,
     ClaimHistoryEntry,
+    countClaims,
     ClaimHistoryUpdate,
     endedOfferUpdates,
     entriesInPeriod,
+    entriesWithStat,
+    gameArtworkIndex,
+    groupByDay,
+    historyArtwork,
+    notClaimedUpdate,
     parseClaimHistoryUpdates,
     periodRange,
     recordClaimHistory,
@@ -252,5 +258,87 @@ describe('withHistoryClaimStatus', () => {
         ];
 
         expect(withHistoryClaimStatus(games, history).map((game) => game.claimed)).toEqual([undefined, undefined]);
+    });
+});
+
+function entry(overrides: Partial<ClaimHistoryEntry>): ClaimHistoryEntry {
+    return {
+        platform: Platforms.Epic, gameId: 'p/game', title: 'Game', url: 'https://store.epicgames.com/p/game',
+        status: 'claimed', firstSeenAt: EARLIER.toISOString(), updatedAt: EARLIER.toISOString(), ...overrides,
+    };
+}
+
+describe('notClaimedUpdate', () => {
+    it("records a listed game's cover, but not the extension's stand-in icon", () => {
+        const listedGame = (img: string): FreeGame => ({ platform: Platforms.Epic, link: EPIC_GAME, title: 'Some Game', img });
+
+        expect(notClaimedUpdate(listedGame('https://cdn/cover.jpg'), 'historyReasonUnconfirmed').imageUrl).toBe('https://cdn/cover.jpg');
+        expect(notClaimedUpdate(listedGame(FALLBACK_GAME_IMAGE), 'historyReasonUnconfirmed').imageUrl).toBeUndefined();
+    });
+});
+
+describe('historyArtwork', () => {
+    const epicListed: FreeGame = { platform: Platforms.Epic, link: 'https://store.epicgames.com/en-US/p/game', title: 'Game', img: 'https://cdn/game.jpg', description: 'Blurb' };
+
+    it("borrows the cover of the stored list's game with the same store and id, whatever its address's language", () => {
+        expect(historyArtwork(entry({}), gameArtworkIndex([epicListed]))).toEqual({ imageUrl: 'https://cdn/game.jpg', description: 'Blurb' });
+    });
+
+    it('keeps the cover recorded with the entry over a listed one', () => {
+        expect(historyArtwork(entry({ imageUrl: 'https://cdn/own.jpg' }), gameArtworkIndex([epicListed])).imageUrl).toBe('https://cdn/own.jpg');
+    });
+
+    it("never takes another store's game with the same id", () => {
+        expect(historyArtwork(entry({ platform: Platforms.GOG }), gameArtworkIndex([epicListed])).imageUrl).toBeUndefined();
+    });
+
+    it('finds a code, kept by its code, by its offer\'s title', () => {
+        const offer: FreeGame = { platform: Platforms.PrimeGaming, link: 'https://luna.amazon.com/claims/x/dp/amzn1.x', title: 'WarBreeds', img: 'https://cdn/wb.jpg' };
+        const code = entry({ platform: Platforms.PrimeGaming, gameId: 'code:AAAA', title: 'WarBreeds', status: 'codePending' });
+
+        expect(historyArtwork(code, gameArtworkIndex([offer])).imageUrl).toBe('https://cdn/wb.jpg');
+    });
+
+    it("leaves a game listed with only the stand-in icon to the placeholder", () => {
+        expect(historyArtwork(entry({}), gameArtworkIndex([{ ...epicListed, img: FALLBACK_GAME_IMAGE }])).imageUrl).toBeUndefined();
+    });
+});
+
+describe('groupByDay', () => {
+    it('splits newest-first entries at local midnight, a new year included', () => {
+        const at = (date: Date, title: string) => entry({ title, updatedAt: date.toISOString() });
+        const entries = [
+            at(new Date(2027, 0, 1, 0, 0, 0), 'new year'),
+            at(new Date(2026, 11, 31, 23, 59, 59), 'eve late'),
+            at(new Date(2026, 11, 31, 8, 0, 0), 'eve early'),
+            at(new Date(2026, 11, 30, 12, 0, 0), 'before'),
+        ];
+
+        expect(groupByDay(entries).map(({ day, entries: games }) => [day, games.map((game) => game.title)])).toEqual([
+            [new Date(2027, 0, 1), ['new year']],
+            [new Date(2026, 11, 31), ['eve late', 'eve early']],
+            [new Date(2026, 11, 30), ['before']],
+        ]);
+    });
+});
+
+describe('entriesWithStat', () => {
+    const entries = [
+        entry({ gameId: 'a', status: 'claimed' }),
+        entry({ gameId: 'b', status: 'codeRedeemed' }),
+        entry({ gameId: 'c', status: 'notClaimed' }),
+        entry({ gameId: 'd', status: 'codePending' }),
+    ];
+
+    it('shows, for each count, exactly the entries it counts', () => {
+        const counts = countClaims(entries);
+        for (const stat of ['claimed', 'notClaimed', 'codesToRedeem'] as const) {
+            expect(entriesWithStat(entries, stat)).toHaveLength(counts[stat]);
+        }
+        expect(entriesWithStat(entries, 'claimed').map((e) => e.gameId)).toEqual(['a', 'b']);
+    });
+
+    it('shows everything without a count chosen', () => {
+        expect(entriesWithStat(entries, null)).toEqual(entries);
     });
 });

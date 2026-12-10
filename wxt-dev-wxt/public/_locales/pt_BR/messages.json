@@ -615,9 +615,6 @@
   "claimsCodesToRedeem": {
     "message": "Códigos a resgatar"
   },
-  "claimsEmpty": {
-    "message": "Nada resgatado nem perdido neste período."
-  },
   "claimsCodePending": {
     "message": "Código a resgatar"
   },
@@ -632,6 +629,36 @@
   },
   "claimsRedeemCopiesCode": {
     "message": "Resgatar copia o código: cole na página."
+  },
+  "claimsStatusClaimed": {
+    "message": "Resgatado automaticamente"
+  },
+  "claimsStatusNotClaimed": {
+    "message": "Não resgatado"
+  },
+  "claimsToday": {
+    "message": "Hoje"
+  },
+  "claimsYesterday": {
+    "message": "Ontem"
+  },
+  "claimsEmptyDaily": {
+    "message": "Nada resgatado nem perdido nesse dia."
+  },
+  "claimsEmptyWeekly": {
+    "message": "Nada resgatado nem perdido nessa semana."
+  },
+  "claimsEmptyMonthly": {
+    "message": "Nada resgatado nem perdido nesse mês."
+  },
+  "claimsEmptyYearly": {
+    "message": "Nada resgatado nem perdido nesse ano."
+  },
+  "claimsFilterEmpty": {
+    "message": "Nenhum jogo corresponde a estes filtros."
+  },
+  "claimsStatusFilterLabel": {
+    "message": "Filtrar por resultado"
   },
   "historyReasonUnconfirmed": {
     "message": "A página da loja não confirmou o resgate"

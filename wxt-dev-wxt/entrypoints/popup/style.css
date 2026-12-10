@@ -671,18 +671,31 @@ button.health-status:hover {
   border-top: 1px solid var(--line);
 }
 
-.game-card:hover {
+/* Only a card that is one link (Free Games); a Claims card holds buttons. */
+a.game-card:hover {
   color: var(--text);
   background: var(--surface);
 }
 
-.game-card img {
+.game-card img,
+.game-cover-placeholder {
   flex: none;
   width: 104px;
   height: 58px;
   border-radius: var(--radius-sm);
   object-fit: cover;
   background: var(--field);
+}
+
+/* A cover the store didn't give: the store's name on a quiet tile. */
+.game-cover-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 650;
 }
 
 .game-card img.is-fallback {
@@ -700,6 +713,14 @@ button.health-status:hover {
 .game-title {
   font-weight: 650;
   line-height: 1.25;
+}
+
+.game-title a {
+  color: var(--text);
+}
+
+.game-title a:hover {
+  text-decoration: underline;
 }
 
 .game-meta {
@@ -917,77 +938,74 @@ button.health-status:hover {
   cursor: default;
 }
 
+/* The three counts, as chips that filter the list to theirs. */
 .claims-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin: 0;
-}
-
-.claims-stats div {
   display: flex;
-  flex-direction: column-reverse;
+  flex-wrap: wrap;
+  gap: 4px 3px;
+}
+
+.stat-pill {
+  display: inline-flex;
   align-items: center;
-  padding: 6px 4px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  text-align: center;
+  gap: 4px;
 }
 
-.claims-stats dt {
-  color: var(--muted);
-  font-size: 11.5px;
+.stat-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
-.claims-stats dd {
-  margin: 0;
-  font-size: 18px;
+.stat-pill.claimed::before { background: var(--brand); }
+.stat-pill.missed::before { background: var(--danger); }
+.stat-pill.pending::before { background: var(--warn); }
+
+.stat-count {
+  color: var(--text);
   font-weight: 650;
 }
 
-.claims-section {
+.claims-day {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
 }
 
-.claims-store {
-  display: flex;
-  flex-direction: column;
-}
-
-.claims-store-name {
-  margin: 0 0 2px;
-  color: var(--faint);
+/* A Claims card's result, coloured as its count. */
+.game-status {
   font-size: 12px;
   font-weight: 600;
 }
 
-.claim-row {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 0;
-}
+.game-status.claimed { color: var(--brand); }
+.game-status.missed { color: var(--danger); }
+.game-status.pending { color: var(--warn); }
+.game-status.redeemed { color: var(--faint); font-weight: 400; }
 
-.claim-row + .claim-row {
-  border-top: 1px solid var(--line);
-}
-
-.claim-title {
-  font-weight: 650;
-  line-height: 1.25;
-}
-
-.claim-title a {
+.code-pill {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--field);
   color: var(--text);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
-.claim-title a:hover {
-  text-decoration: underline;
+.code-pill.redeemed {
+  color: var(--faint);
+  text-decoration: line-through;
 }
 
-.claim-actions {
+/* The code, then its actions, wrapping under the cover's narrow column. */
+.pending-redemption-actions.claim-actions {
+  flex-wrap: wrap;
   margin: 4px 0 0;
+  gap: 4px;
 }

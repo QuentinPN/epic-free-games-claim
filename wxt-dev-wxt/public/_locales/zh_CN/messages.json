@@ -615,9 +615,6 @@
   "claimsCodesToRedeem": {
     "message": "待兑换代码"
   },
-  "claimsEmpty": {
-    "message": "此时间段内没有领取或错过的游戏。"
-  },
   "claimsCodePending": {
     "message": "待兑换"
   },
@@ -632,6 +629,36 @@
   },
   "claimsRedeemCopiesCode": {
     "message": "点击“兑换”会复制代码：请粘贴到页面中。"
+  },
+  "claimsStatusClaimed": {
+    "message": "已自动领取"
+  },
+  "claimsStatusNotClaimed": {
+    "message": "未领取"
+  },
+  "claimsToday": {
+    "message": "今天"
+  },
+  "claimsYesterday": {
+    "message": "昨天"
+  },
+  "claimsEmptyDaily": {
+    "message": "这一天没有领取或错过的游戏。"
+  },
+  "claimsEmptyWeekly": {
+    "message": "这一周没有领取或错过的游戏。"
+  },
+  "claimsEmptyMonthly": {
+    "message": "这个月没有领取或错过的游戏。"
+  },
+  "claimsEmptyYearly": {
+    "message": "这一年没有领取或错过的游戏。"
+  },
+  "claimsFilterEmpty": {
+    "message": "没有符合这些筛选条件的游戏。"
+  },
+  "claimsStatusFilterLabel": {
+    "message": "按结果筛选"
   },
   "historyReasonUnconfirmed": {
     "message": "商店页面未确认领取"

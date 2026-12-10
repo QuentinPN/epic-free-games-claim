@@ -1,6 +1,6 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing';
-import { canRetryClaim, firstClaimLabel, loginDisplay, claimedCountLabel, gameDateLabel, gameMetaLine, healthHelp, healthTooltip, pendingReasonText, platformLabel } from './popupText';
+import { canRetryClaim, daySectionLabel, firstClaimLabel, historyStatus, loginDisplay, claimedCountLabel, gameDateLabel, gameMetaLine, healthHelp, healthTooltip, pendingReasonText, platformLabel } from './popupText';
 import { HealthDetailKey, HealthError } from './health';
 import { PendingReasonKey, PendingRedemption } from './pendingRedemptions';
 import { Platforms } from '../enums/platforms';
@@ -221,5 +221,42 @@ describe('firstClaimLabel', () => {
     expect(firstClaimLabel('garbage', now, 'en-GB')).toBeNull();
     expect(firstClaimLabel(null, now, 'en-GB')).toBeNull();
     expect(firstClaimLabel(undefined, now, 'en-GB')).toBeNull();
+  });
+});
+
+describe('historyStatus', () => {
+  it.each([
+    ['claimed', 'claimed'],
+    ['notClaimed', 'missed'],
+    ['codePending', 'pending'],
+    ['codeRedeemed', 'redeemed'],
+  ] as const)('colours a %s entry as %s', (status, tone) => {
+    expect(historyStatus({ status }).tone).toBe(tone);
+  });
+
+  it('says why a game was not claimed', () => {
+    expect(historyStatus({ status: 'notClaimed', reason: 'historyReasonSignedOut' }).text)
+      .toContain(fakeBrowser.i18n.getMessage('historyReasonSignedOut'));
+  });
+
+  it('leaves the status alone when a stored reason no longer resolves', () => {
+    expect(historyStatus({ status: 'notClaimed', reason: 'gone' as never }).text)
+      .toBe(historyStatus({ status: 'notClaimed' }).text);
+  });
+});
+
+describe('daySectionLabel', () => {
+  const NEW_YEAR = new Date(2027, 0, 1, 9);
+
+  it('calls today and yesterday by name, across the new year', () => {
+    expect(daySectionLabel(new Date(2027, 0, 1), NEW_YEAR, 'en-US')).toBe(fakeBrowser.i18n.getMessage('claimsToday'));
+    expect(daySectionLabel(new Date(2026, 11, 31), NEW_YEAR, 'en-US')).toBe(fakeBrowser.i18n.getMessage('claimsYesterday'));
+  });
+
+  it('dates an earlier day, with its year when it is not this one', () => {
+    const label = daySectionLabel(new Date(2026, 11, 30), NEW_YEAR, 'en-US');
+
+    expect(label).toContain('30');
+    expect(label).toContain('2026');
   });
 });

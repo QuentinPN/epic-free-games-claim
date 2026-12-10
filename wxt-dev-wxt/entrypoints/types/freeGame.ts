@@ -20,3 +20,6 @@ export type FreeGame = {
     // Epic's mobile giveaways only: the platform this copy is for.
     mobilePlatform?: "android" | "ios";
 }
+
+// The extension's icon, which the store parsers put in `img` when a store gives no cover.
+export const FALLBACK_GAME_IMAGE = "/icon/128.png";
