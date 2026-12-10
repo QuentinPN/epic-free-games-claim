@@ -25,7 +25,7 @@ export const BASE = {
     primeGamingHasPrime: true,
     steamMinPositivePercent: 70,
     showFutureGames: true,
-    reviewPrompt: "rated", reviewPromptAnsweredAt: 1, sponsorPrompt: "dismissed",
+    reviewPrompt: "rated",
 };
 
 // name -> storage on top of BASE, and the elements the callouts point at.
