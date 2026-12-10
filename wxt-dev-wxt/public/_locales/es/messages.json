@@ -47,6 +47,12 @@
   "freeGamesTab": {
     "message": "Juegos gratis"
   },
+  "connectionsTab": {
+    "message": "Cuentas"
+  },
+  "claimsTab": {
+    "message": "Historial"
+  },
   "autoClaimSwitch": {
     "message": "Auto-reclamar"
   },
@@ -623,5 +629,95 @@
   "welcomeAutoClaimOff": {
     "message": "Auto-reclamar está desactivado: pulsa Reclamar ahora para reclamar.",
     "description": "Line at the top of the popup while a fresh install waits for its first claim when the Auto-claim switch is off. Names the Claim now button."
+  },
+  "connectionsSignedOut": {
+    "message": "Sin conectar"
+  },
+  "connectionsUnchecked": {
+    "message": "Aún no revisado"
+  },
+  "connectionsAccessGranted": {
+    "message": "Acceso al sitio concedido"
+  },
+  "connectionsAccessMissing": {
+    "message": "Sin acceso al sitio"
+  },
+  "connectionsSignInPage": {
+    "message": "Página de acceso"
+  },
+  "connectionsNote": {
+    "message": "Solo aparecen las tiendas de las que reclama esta extensión. Mostrar todos los sitios en los que tu navegador tiene sesión iniciada exigiría permiso para leer las cookies de todos los sitios, y la extensión no lo pide a propósito."
+  },
+  "claimsPeriodLabel": {
+    "message": "Periodo"
+  },
+  "claimsPeriodDaily": {
+    "message": "Diario"
+  },
+  "claimsPeriodWeekly": {
+    "message": "Semanal"
+  },
+  "claimsPeriodMonthly": {
+    "message": "Mensual"
+  },
+  "claimsPeriodYearly": {
+    "message": "Anual"
+  },
+  "claimsPrevious": {
+    "message": "Periodo anterior"
+  },
+  "claimsNext": {
+    "message": "Periodo siguiente"
+  },
+  "claimsClaimed": {
+    "message": "Reclamados"
+  },
+  "claimsNotClaimed": {
+    "message": "No reclamados"
+  },
+  "claimsCodesToRedeem": {
+    "message": "Códigos por canjear"
+  },
+  "claimsEmpty": {
+    "message": "Nada reclamado ni perdido en este periodo."
+  },
+  "claimsCodePending": {
+    "message": "Código por canjear"
+  },
+  "claimsCodeRedeemed": {
+    "message": "Código canjeado"
+  },
+  "claimsRedeem": {
+    "message": "Canjear"
+  },
+  "claimsMarkRedeemed": {
+    "message": "Marcar canjeado"
+  },
+  "claimsRedeemCopiesCode": {
+    "message": "Canjear copia el código: pégalo en la página."
+  },
+  "historyReasonUnconfirmed": {
+    "message": "La página de la tienda no confirmó el reclamo"
+  },
+  "historyReasonSignedOut": {
+    "message": "Sin sesión en la tienda"
+  },
+  "historyReasonCaptcha": {
+    "message": "No se resolvió un captcha"
+  },
+  "historyReasonAction": {
+    "message": "La página de la tienda esperaba una acción tuya"
+  },
+  "historyReasonUnfinished": {
+    "message": "El reclamo no terminó"
+  },
+  "historyReasonFailed": {
+    "message": "El reclamo falló"
+  },
+  "historyReasonLinkRequired": {
+    "message": "Amazon pidió vincular la cuenta de la tienda"
+  },
+  "historyReasonEnded": {
+    "message": "El regalo terminó antes de reclamarlo"
   }
 }

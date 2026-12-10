@@ -47,6 +47,12 @@
   "freeGamesTab": {
     "message": "Game miễn phí"
   },
+  "connectionsTab": {
+    "message": "Tài khoản"
+  },
+  "claimsTab": {
+    "message": "Lịch sử"
+  },
   "autoClaimSwitch": {
     "message": "Tự động nhận"
   },
@@ -623,5 +629,95 @@
   "welcomeAutoClaimOff": {
     "message": "Tự động nhận đang tắt: bấm Nhận ngay để nhận.",
     "description": "Line at the top of the popup while a fresh install waits for its first claim when the Auto-claim switch is off. Names the Claim now button."
+  },
+  "connectionsSignedOut": {
+    "message": "Chưa đăng nhập"
+  },
+  "connectionsUnchecked": {
+    "message": "Chưa kiểm tra"
+  },
+  "connectionsAccessGranted": {
+    "message": "Đã cho phép truy cập trang"
+  },
+  "connectionsAccessMissing": {
+    "message": "Chưa có quyền truy cập trang"
+  },
+  "connectionsSignInPage": {
+    "message": "Trang đăng nhập"
+  },
+  "connectionsNote": {
+    "message": "Chỉ liệt kê các cửa hàng mà tiện ích nhận game. Muốn liệt kê mọi trang web mà trình duyệt đang đăng nhập thì cần quyền đọc cookie trên mọi trang, quyền mà tiện ích cố ý không xin."
+  },
+  "claimsPeriodLabel": {
+    "message": "Khoảng thời gian"
+  },
+  "claimsPeriodDaily": {
+    "message": "Ngày"
+  },
+  "claimsPeriodWeekly": {
+    "message": "Tuần"
+  },
+  "claimsPeriodMonthly": {
+    "message": "Tháng"
+  },
+  "claimsPeriodYearly": {
+    "message": "Năm"
+  },
+  "claimsPrevious": {
+    "message": "Khoảng trước"
+  },
+  "claimsNext": {
+    "message": "Khoảng sau"
+  },
+  "claimsClaimed": {
+    "message": "Đã nhận"
+  },
+  "claimsNotClaimed": {
+    "message": "Chưa nhận được"
+  },
+  "claimsCodesToRedeem": {
+    "message": "Mã cần đổi"
+  },
+  "claimsEmpty": {
+    "message": "Không có game nào được nhận hay bị lỡ trong khoảng này."
+  },
+  "claimsCodePending": {
+    "message": "Mã cần đổi"
+  },
+  "claimsCodeRedeemed": {
+    "message": "Đã đổi mã"
+  },
+  "claimsRedeem": {
+    "message": "Đổi mã"
+  },
+  "claimsMarkRedeemed": {
+    "message": "Đánh dấu đã đổi"
+  },
+  "claimsRedeemCopiesCode": {
+    "message": "Đổi mã sẽ sao chép mã: hãy dán vào trang."
+  },
+  "historyReasonUnconfirmed": {
+    "message": "Trang cửa hàng chưa xác nhận đã nhận"
+  },
+  "historyReasonSignedOut": {
+    "message": "Chưa đăng nhập cửa hàng"
+  },
+  "historyReasonCaptcha": {
+    "message": "Captcha chưa được giải"
+  },
+  "historyReasonAction": {
+    "message": "Trang cửa hàng đang chờ bạn thao tác"
+  },
+  "historyReasonUnfinished": {
+    "message": "Việc nhận chưa hoàn tất"
+  },
+  "historyReasonFailed": {
+    "message": "Nhận thất bại"
+  },
+  "historyReasonLinkRequired": {
+    "message": "Amazon yêu cầu liên kết tài khoản cửa hàng"
+  },
+  "historyReasonEnded": {
+    "message": "Đợt tặng đã kết thúc trước khi nhận được"
   }
 }

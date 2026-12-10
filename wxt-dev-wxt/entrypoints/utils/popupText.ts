@@ -4,7 +4,8 @@ import { formatLocale, MessageKey, t, tPlural } from "@/entrypoints/utils/i18n.t
 import { HealthError, HealthProblem } from "@/entrypoints/utils/health.ts";
 import { Platforms } from "@/entrypoints/enums/platforms.ts";
 import { LoginState } from "@/entrypoints/utils/loginState.ts";
-import { PendingRedemption } from "@/entrypoints/utils/pendingRedemptions.ts";
+import { PendingRedemption, RedeemPlatform } from "@/entrypoints/utils/pendingRedemptions.ts";
+import type { HistoryPeriod, PeriodRange } from "@/entrypoints/utils/claimHistory.ts";
 
 // Short copy the popup builds from stored data, kept here so it can be tested.
 
@@ -110,6 +111,13 @@ export function healthHelp(problem: HealthProblem, store: string): string {
 
 // Why a code is still pending: its stored key, translated, or the English
 // text earlier versions stored. Undefined when neither gives any text.
+// Where a code that wasn't read was kept, and how to get there.
+export function codelessText(platform: RedeemPlatform | undefined): { hint: string; link: string } {
+    return platform === "IndieGala"
+        ? { hint: t("pendingIndieGalaKeyNotRead"), link: t("pendingOpenOnIndieGala") }
+        : { hint: t("pendingAmazonCodeNotRead"), link: t("pendingOpenOnAmazon") };
+}
+
 export function pendingReasonText(entry: PendingRedemption): string | undefined {
     return (entry.reasonKey && t(entry.reasonKey)) || entry.reason || undefined;
 }
@@ -128,4 +136,21 @@ export function firstClaimLabel(firstClaimAt: unknown, now: Date, locale: string
     return at.toDateString() === now.toDateString()
         ? t("welcomeFirstClaimAt", time)
         : t("welcomeFirstClaimTomorrow", time);
+}
+
+// The Claims tab's period: "Wed, Dec 10, 2026", "Dec 8 – 14, 2026",
+// "December 2026" or "2026", in the popup's language.
+export function periodLabel(period: HistoryPeriod, range: PeriodRange, locale: string = formatLocale()): string {
+    switch (period) {
+        case "daily":
+            return range.start.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+        case "weekly": {
+            const sunday = new Date(range.end.getFullYear(), range.end.getMonth(), range.end.getDate() - 1);
+            return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric" }).formatRange(range.start, sunday);
+        }
+        case "monthly":
+            return range.start.toLocaleDateString(locale, { month: "long", year: "numeric" });
+        case "yearly":
+            return range.start.toLocaleDateString(locale, { year: "numeric" });
+    }
 }

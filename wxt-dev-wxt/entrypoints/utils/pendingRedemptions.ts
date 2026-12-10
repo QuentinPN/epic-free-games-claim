@@ -1,5 +1,6 @@
 import { getStorageItem, setStorageItem } from "@/entrypoints/hooks/useStorage.ts";
 import type { MessageKey } from "@/entrypoints/utils/i18n.ts";
+import { noteClaimHistory, pendingRedemptionUpdate, redeemedCodeUpdate } from "@/entrypoints/utils/claimHistory.ts";
 
 // "Steam" is a key for Steam's activation page; "IndieGala" an entry whose
 // key couldn't be read, kept as the IndieGala page it's on.
@@ -85,11 +86,14 @@ export async function addPendingRedemption(entry: PendingRedemption): Promise<vo
     } catch (error: unknown) {
         console.error("[pendingRedemptions] failed to persist a pending redemption:", error);
     }
+    await noteClaimHistory(pendingRedemptionUpdate(entry));
 }
 
 export async function removePendingRedemption(code: string): Promise<void> {
     // An empty code would match every code-less entry (see recordMissingCode).
     if (!code) return;
+    // Every caller removes a code once it's redeemed (or the user says so).
+    await noteClaimHistory(redeemedCodeUpdate(code));
     try {
         const existing = (await getStorageItem<PendingRedemption[]>(PENDING_REDEMPTIONS_STORAGE_KEY)) ?? [];
         await setStorageItem(

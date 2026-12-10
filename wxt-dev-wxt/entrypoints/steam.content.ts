@@ -8,6 +8,7 @@ import {closeCurrentTab, onClaimMessage} from "@/entrypoints/utils/contentMessag
 import {detectAndRecordLoginState} from "@/entrypoints/utils/loginState.ts";
 import {MessageRequest} from "@/entrypoints/types/messageRequest.ts";
 import {readSteamKeyResult, SteamKeyResult} from "@/entrypoints/utils/steamKeyActivation.ts";
+import {claimTabUpdate, noteClaimHistory} from "@/entrypoints/utils/claimHistory.ts";
 import {
     clickWhenVisible,
     incrementCounter,
@@ -158,6 +159,7 @@ export default defineContentScript({
                         await clickWhenVisible("div.btn_addtocart a", buyOption);
                     }
 
+                    await noteClaimHistory(claimTabUpdate(Platforms.Steam, location.href, "claimed"));
                     await incrementCounter();
                     break;
                 }

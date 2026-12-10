@@ -19,6 +19,7 @@ import {
     isInternalOfferCard,
     markPrimeGameClaimed,
     isOfferDetailsPage,
+    parseOfferCard,
     parseExternalOffers,
     parseInternalOffers,
     pollFor,
@@ -31,6 +32,7 @@ import { buildMicrosoftRedeemUrl } from "@/entrypoints/utils/microsoftRedeem.ts"
 import { buildLegacyRedeemUrl, findLegacyRedeemUrl } from "@/entrypoints/utils/legacyGamesRedeem.ts";
 import { getRndInteger, incrementCounter, realClick, wait, waitForElement, waitForPageLoad } from "@/entrypoints/utils/helpers.ts";
 import { runtimeContentScriptOptions } from "@/entrypoints/utils/runtimeContentScripts.ts";
+import { claimTabUpdate, noteClaimHistory } from "@/entrypoints/utils/claimHistory.ts";
 
 const { matches, runAt, allFrames, registration } = runtimeContentScriptOptions('primegaming');
 
@@ -169,6 +171,7 @@ export default defineContentScript({
             for (const card of cards) {
                 await wait(getRndInteger(300, 700));
                 const outcome = await claimOfferCard(card, realClick, wait);
+                await noteClaimHistory(claimTabUpdate(Platforms.PrimeGaming, location.href, outcome === "failed" ? "failed" : "claimed", parseOfferCard(card, location.href)?.title));
                 if (outcome === "claimed") await incrementCounter();
                 await wait(getRndInteger(800, 1500));
             }
@@ -193,6 +196,7 @@ export default defineContentScript({
         async function claimCurrentExternalOfferUnsafe() {
             const loginState = await detectAndRecordLoginState(Platforms.PrimeGaming);
             if (loginState === false) {
+                await noteClaimHistory(claimTabUpdate(Platforms.PrimeGaming, location.href, "signedOut"));
                 await closeCurrentTab();
                 return;
             }
@@ -232,6 +236,13 @@ export default defineContentScript({
 
             if (outcome === "claimed" || outcome === "already-claimed") await markClaimedInPopupList();
 
+            if (outcome === "failed" || outcome === "link-required") {
+                await noteClaimHistory(claimTabUpdate(Platforms.PrimeGaming, location.href, outcome === "failed" ? "failed" : "linkRequired", title));
+            }
+            // A code offer Amazon already gave keeps its code's status.
+            const isCodeOffer = platform === "GOG" || platform === "Windows" || platform === "Legacy";
+            if (outcome === "already-claimed" && !isCodeOffer) await noteClaimHistory(claimTabUpdate(Platforms.PrimeGaming, location.href, "claimed", title));
+
             // Both are silent no-ops by design — never thrown, so one unlinked
             // platform can't block the rest of the claim run.
             if (outcome === "failed" || outcome === "already-claimed") {
@@ -248,6 +259,7 @@ export default defineContentScript({
             // Both claim straight into a library (Epic's, or Amazon's own
             // Amazon Games App one) — nothing left to redeem.
             if (platform === "Epic" || platform === "AmazonGames") {
+                await noteClaimHistory(claimTabUpdate(Platforms.PrimeGaming, location.href, "claimed", title));
                 await incrementCounter();
                 await closeCurrentTab();
                 return;
@@ -272,6 +284,7 @@ export default defineContentScript({
                     return;
                 }
                 const redeemUrl = buildCodeRedeemUrl(platform, code, title);
+                await noteClaimHistory({ platform: Platforms.PrimeGaming, url: location.href, title: pendingTitle, status: "codePending", code, redeemPlatform: platform, redeemUrl: redeemUrl ?? location.href });
                 if (!redeemUrl) {
                     await recordRedeemFallback(code, platform, pendingTitle, location.href);
                     return;

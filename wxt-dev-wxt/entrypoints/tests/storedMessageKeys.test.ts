@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { HEALTH_DETAIL_KEYS } from '@/entrypoints/utils/health';
 import { MessageKey, t } from '@/entrypoints/utils/i18n';
 import { PENDING_REASON_KEYS } from '@/entrypoints/utils/pendingRedemptions';
+import { HISTORY_REASON_KEYS } from '@/entrypoints/utils/claimHistory';
 
 // These message keys are written to storage (a pending redemption's
-// reasonKey, a store warning's detailKey) and read back by whichever version
+// reasonKey, a store warning's detailKey, a claim history entry's reason) and read back by whichever version
 // is installed later. Renaming or removing one makes entries already in
 // users' storage lose their explanation, silently. So this list is pinned:
 // a key may be added, but renaming one needs the old key kept in every
@@ -33,6 +34,17 @@ const STORED_HEALTH_DETAIL_KEYS = [
   'healthEpicSecurityCheck',
 ];
 
+const STORED_HISTORY_REASON_KEYS = [
+  'historyReasonAction',
+  'historyReasonCaptcha',
+  'historyReasonEnded',
+  'historyReasonFailed',
+  'historyReasonLinkRequired',
+  'historyReasonSignedOut',
+  'historyReasonUnconfirmed',
+  'historyReasonUnfinished',
+];
+
 describe('message keys written to storage', () => {
   it('are exactly the pinned pending-redemption reasons', () => {
     expect([...PENDING_REASON_KEYS].sort()).toEqual(STORED_PENDING_REASON_KEYS);
@@ -42,8 +54,12 @@ describe('message keys written to storage', () => {
     expect([...HEALTH_DETAIL_KEYS].sort()).toEqual(STORED_HEALTH_DETAIL_KEYS);
   });
 
+  it('are exactly the pinned claim history reasons', () => {
+    expect([...HISTORY_REASON_KEYS].sort()).toEqual(STORED_HISTORY_REASON_KEYS);
+  });
+
   it('all still have text in the English catalogue', () => {
-    const missing = [...STORED_PENDING_REASON_KEYS, ...STORED_HEALTH_DETAIL_KEYS]
+    const missing = [...STORED_PENDING_REASON_KEYS, ...STORED_HEALTH_DETAIL_KEYS, ...STORED_HISTORY_REASON_KEYS]
       .filter((key) => t(key as MessageKey) === '');
     expect(missing).toEqual([]);
   });

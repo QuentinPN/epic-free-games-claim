@@ -43,15 +43,23 @@
   },
   "tabsLabel": {
     "message": "Sections",
-    "description": "Screen-reader name for the two tabs at the top of the popup (Settings, Free Games)."
+    "description": "Screen-reader name for the four tabs at the top of the popup (Settings, Free Games, Connections, Claims)."
   },
   "settingsTab": {
     "message": "Settings",
-    "description": "First of the two tabs at the top of the popup. Each tab gets half of the popup's 360 px width."
+    "description": "First of the four tabs at the top of the popup. Each tab gets a quarter of the popup's 360 px width: keep it short."
   },
   "freeGamesTab": {
     "message": "Free Games",
-    "description": "Second of the two tabs at the top of the popup: the games that are free now. Each tab gets half of the popup's 360 px width."
+    "description": "Second of the four tabs at the top of the popup: the games that are free now. Each tab gets a quarter of the popup's 360 px width: keep it short."
+  },
+  "connectionsTab": {
+    "message": "Connections",
+    "description": "Third of the four tabs at the top of the popup: each store's sign-in state. Each tab gets a quarter of the popup's 360 px width: keep it short."
+  },
+  "claimsTab": {
+    "message": "Claims",
+    "description": "Fourth of the four tabs at the top of the popup: the history of what was claimed and what wasn't. Each tab gets a quarter of the popup's 360 px width: keep it short."
   },
   "autoClaimSwitch": {
     "message": "Auto-claim",
@@ -651,5 +659,125 @@
   "welcomeAutoClaimOff": {
     "message": "Auto-claim is off: press Claim now to claim.",
     "description": "Line at the top of the popup while a fresh install waits for its first claim when the Auto-claim switch is off. Names the Claim now button."
+  },
+  "connectionsSignedOut": {
+    "message": "Signed out",
+    "description": "Connections tab, in a store's row: the last check found the user signed out of that store."
+  },
+  "connectionsUnchecked": {
+    "message": "Not checked yet",
+    "description": "Connections tab, in a store's row: no check has answered yet whether the user is signed in."
+  },
+  "connectionsAccessGranted": {
+    "message": "Site access granted",
+    "description": "Connections tab, in a store's row: the browser lets the extension use that store's site."
+  },
+  "connectionsAccessMissing": {
+    "message": "No site access",
+    "description": "Connections tab, in a store's row: the extension has not been allowed to use that store's site (it is asked for in Settings when the store is switched on)."
+  },
+  "connectionsSignInPage": {
+    "message": "Sign-in page",
+    "description": "Connections tab, at the end of a store's row: link that opens the store's sign-in page. Keep it short."
+  },
+  "connectionsNote": {
+    "message": "Only the stores this extension claims from are listed. Listing every site your browser is signed in to would need permission to read cookies on all sites, which the extension deliberately doesn't ask for.",
+    "description": "Connections tab, note under the list of stores: why only these stores are listed."
+  },
+  "claimsPeriodLabel": {
+    "message": "Period",
+    "description": "Claims tab: screen-reader name for the row of buttons that pick the period (Daily, Weekly, Monthly, Yearly)."
+  },
+  "claimsPeriodDaily": {
+    "message": "Daily",
+    "description": "Claims tab: small button that shows one calendar day at a time. Four of these share a row: keep it short."
+  },
+  "claimsPeriodWeekly": {
+    "message": "Weekly",
+    "description": "Claims tab: small button that shows one calendar week (Monday to Sunday) at a time. Four of these share a row: keep it short."
+  },
+  "claimsPeriodMonthly": {
+    "message": "Monthly",
+    "description": "Claims tab: small button that shows one calendar month at a time. Four of these share a row: keep it short."
+  },
+  "claimsPeriodYearly": {
+    "message": "Yearly",
+    "description": "Claims tab: small button that shows one calendar year at a time. Four of these share a row: keep it short."
+  },
+  "claimsPrevious": {
+    "message": "Previous period",
+    "description": "Claims tab: screen-reader name and tooltip of the arrow button that goes to the period before the one shown."
+  },
+  "claimsNext": {
+    "message": "Next period",
+    "description": "Claims tab: screen-reader name and tooltip of the arrow button that goes to the period after the one shown."
+  },
+  "claimsClaimed": {
+    "message": "Claimed",
+    "description": "Claims tab: label under the number of games claimed in the period, and heading of their list."
+  },
+  "claimsNotClaimed": {
+    "message": "Not claimed",
+    "description": "Claims tab: label under the number of games the stores offered that the extension didn't get in the period, and heading of their list."
+  },
+  "claimsCodesToRedeem": {
+    "message": "Codes to redeem",
+    "description": "Claims tab: label under the number of codes and keys the user still has to redeem."
+  },
+  "claimsEmpty": {
+    "message": "Nothing was claimed or missed in this period.",
+    "description": "Claims tab: shown when nothing was claimed or missed in the period shown."
+  },
+  "claimsCodePending": {
+    "message": "Code to redeem",
+    "description": "Claims tab, under a game: the user still has to redeem its code or key."
+  },
+  "claimsCodeRedeemed": {
+    "message": "Code redeemed",
+    "description": "Claims tab, under a game: its code or key was redeemed."
+  },
+  "claimsRedeem": {
+    "message": "Redeem",
+    "description": "Claims tab: small link next to a code that opens the store's redeem page. Shares the row with two buttons: keep it short."
+  },
+  "claimsMarkRedeemed": {
+    "message": "Mark redeemed",
+    "description": "Claims tab: small button next to a code that records it as redeemed. Shares the row with two other controls: keep it short."
+  },
+  "claimsRedeemCopiesCode": {
+    "message": "Redeem copies the code: paste it on the page.",
+    "description": "Claims tab, under a code whose store's redeem page can't be opened with the code filled in. Redeem is the link next to it."
+  },
+  "historyReasonUnconfirmed": {
+    "message": "The store page never confirmed the claim",
+    "description": "Claims tab, under a game that wasn't claimed: its claim tab opened, but the store's page never confirmed the claim."
+  },
+  "historyReasonSignedOut": {
+    "message": "Not signed in to the store",
+    "description": "Claims tab, under a game that wasn't claimed: the user wasn't signed in to the store."
+  },
+  "historyReasonCaptcha": {
+    "message": "A captcha wasn't solved",
+    "description": "Claims tab, under a game that wasn't claimed: the store showed a captcha nobody solved."
+  },
+  "historyReasonAction": {
+    "message": "The store page waited for you",
+    "description": "Claims tab, under a game that wasn't claimed: the store's page waited for the user (a date of birth, an age check, a security check)."
+  },
+  "historyReasonUnfinished": {
+    "message": "The claim didn't finish",
+    "description": "Claims tab, under a game that wasn't claimed: its claim tab didn't get to the end."
+  },
+  "historyReasonFailed": {
+    "message": "The claim failed",
+    "description": "Claims tab, under a game that wasn't claimed: the store refused the claim or its page wasn't as expected."
+  },
+  "historyReasonLinkRequired": {
+    "message": "Amazon asked to link the store account",
+    "description": "Claims tab, under a Prime Gaming offer that wasn't claimed: Amazon asked to link the account of the store the game goes to."
+  },
+  "historyReasonEnded": {
+    "message": "The giveaway ended before it was claimed",
+    "description": "Claims tab, under a game that wasn't claimed: the store stopped offering it before the extension got it."
   }
 }

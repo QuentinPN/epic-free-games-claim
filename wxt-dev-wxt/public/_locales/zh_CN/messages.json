@@ -47,6 +47,12 @@
   "freeGamesTab": {
     "message": "免费游戏"
   },
+  "connectionsTab": {
+    "message": "账户"
+  },
+  "claimsTab": {
+    "message": "领取记录"
+  },
   "autoClaimSwitch": {
     "message": "自动领取"
   },
@@ -623,5 +629,95 @@
   "welcomeAutoClaimOff": {
     "message": "自动领取已关闭：请点击“立即领取”来领取。",
     "description": "Line at the top of the popup while a fresh install waits for its first claim when the Auto-claim switch is off. Names the Claim now button."
+  },
+  "connectionsSignedOut": {
+    "message": "未登录"
+  },
+  "connectionsUnchecked": {
+    "message": "尚未检查"
+  },
+  "connectionsAccessGranted": {
+    "message": "已授权网站访问"
+  },
+  "connectionsAccessMissing": {
+    "message": "无网站访问权限"
+  },
+  "connectionsSignInPage": {
+    "message": "登录页面"
+  },
+  "connectionsNote": {
+    "message": "这里只列出本扩展领取游戏的商店。要列出浏览器已登录的所有网站，需要读取所有网站 Cookie 的权限，本扩展有意不申请该权限。"
+  },
+  "claimsPeriodLabel": {
+    "message": "时间段"
+  },
+  "claimsPeriodDaily": {
+    "message": "每日"
+  },
+  "claimsPeriodWeekly": {
+    "message": "每周"
+  },
+  "claimsPeriodMonthly": {
+    "message": "每月"
+  },
+  "claimsPeriodYearly": {
+    "message": "每年"
+  },
+  "claimsPrevious": {
+    "message": "上一时间段"
+  },
+  "claimsNext": {
+    "message": "下一时间段"
+  },
+  "claimsClaimed": {
+    "message": "已领取"
+  },
+  "claimsNotClaimed": {
+    "message": "未领取"
+  },
+  "claimsCodesToRedeem": {
+    "message": "待兑换代码"
+  },
+  "claimsEmpty": {
+    "message": "此时间段内没有领取或错过的游戏。"
+  },
+  "claimsCodePending": {
+    "message": "待兑换"
+  },
+  "claimsCodeRedeemed": {
+    "message": "已兑换"
+  },
+  "claimsRedeem": {
+    "message": "兑换"
+  },
+  "claimsMarkRedeemed": {
+    "message": "标记为已兑换"
+  },
+  "claimsRedeemCopiesCode": {
+    "message": "点击“兑换”会复制代码：请粘贴到页面中。"
+  },
+  "historyReasonUnconfirmed": {
+    "message": "商店页面未确认领取"
+  },
+  "historyReasonSignedOut": {
+    "message": "未登录商店"
+  },
+  "historyReasonCaptcha": {
+    "message": "验证码未完成"
+  },
+  "historyReasonAction": {
+    "message": "商店页面在等待你操作"
+  },
+  "historyReasonUnfinished": {
+    "message": "领取未完成"
+  },
+  "historyReasonFailed": {
+    "message": "领取失败"
+  },
+  "historyReasonLinkRequired": {
+    "message": "Amazon 要求关联商店账户"
+  },
+  "historyReasonEnded": {
+    "message": "赠送活动在领取前已结束"
   }
 }

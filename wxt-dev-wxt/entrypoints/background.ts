@@ -132,6 +132,13 @@ import {
   recordHealthOk,
 } from "@/entrypoints/utils/health.ts";
 import {logActivity, logError, pageAddress} from "@/entrypoints/utils/activityLog.ts";
+import {
+  claimTabUpdate,
+  endedOfferUpdates,
+  notClaimedUpdate,
+  parseClaimHistoryUpdates,
+  recordClaimHistory,
+} from "@/entrypoints/utils/claimHistory.ts";
 import {scrubText} from "@/entrypoints/utils/diagnosticText.ts";
 import {t} from "@/entrypoints/utils/i18n.ts";
 import {markWhatsNewSeen} from "@/entrypoints/utils/whatsNew.ts";
@@ -611,10 +618,13 @@ export const background = {
 
     this.claimedSomethingThisRun = true;
     void this.setBadgeText(claimable.length.toString());
+    // Not claimed until its tab says otherwise: a tab that never reports leaves it so.
+    await recordClaimHistory(claimable.map((game) => notClaimedUpdate(game, "historyReasonUnconfirmed")));
     for (let i = 0; i < uniqueByLink.length; i++) {
       const game = uniqueByLink[i];
       if (i > 0 && !(await shouldContinue())) {
         await logActivity(`${game.platform}: stopped after a claim tab found the account signed out; ${uniqueByLink.length - i} not opened`);
+        await recordClaimHistory(uniqueByLink.slice(i).map((rest) => notClaimedUpdate(rest, "historyReasonSignedOut")));
         break;
       }
       this.claimTabsThisRun++;
@@ -790,6 +800,8 @@ export const background = {
       await this.checkIfActiveAndDue();
     } else if (request.action === "recheckLogins") {
       await this.recheckLogins();
+    } else if (request.action === "claimHistory") {
+      await recordClaimHistory(parseClaimHistoryUpdates(request.data));
     } else if (request.action === "reportHealth") {
       // A claim tab's outcome (see epic.content.ts); no problem means it worked.
       const platform = request.data?.platform as Platforms | undefined;
@@ -799,6 +811,7 @@ export const background = {
       const note = parseHealthNote(request.data?.note);
       if (request.data?.problem === undefined) {
         await recordHealthOk(platform, new Date(), "claim");
+        await recordClaimHistory(claimTabUpdate(platform, sender?.url, "claimed"));
         await logActivity(`${platform} claim ${page}: OK${note ? ` (${note})` : ""}`);
         return;
       }
@@ -806,6 +819,7 @@ export const background = {
       if (!problem) return;
       const detailKey = parseHealthDetailKey(request.data?.detailKey);
       await recordHealthError(platform, problem, detailKey ? { key: detailKey, note } : (note ?? ""), new Date(), "claim");
+      await recordClaimHistory(claimTabUpdate(platform, sender?.url, problem));
       await logActivity(`${platform} claim ${page}: ${problem}${detailKey ? ` ${detailKey}` : ""}${note ? ` (${note})` : ""}`);
       // Over a claimed count, if one is showing: a claim that needs the user
       // matters more than how many tabs opened.
@@ -822,6 +836,7 @@ export const background = {
       const attempts = (await getStorageItem<ClaimAttempts>("epicClaimAttempts")) ?? {};
       await setStorageItem("epicClaimAttempts", forgetEpicClaimAttempt(attempts, sender?.url));
       await logActivity(`${Platforms.Epic} claim ${pageAddress(sender?.url)}: signed out, so not claimed`);
+      await recordClaimHistory(claimTabUpdate(Platforms.Epic, sender?.url, "signedOut"));
     } else if (request.action === "wheelSignedOut") {
       // The day's spin is still to come: the next run retries once a check
       // sees the session again (see checkIndieGalaWheel).
@@ -1016,6 +1031,7 @@ export const background = {
 
     if (!force && (await getStorageItem<LoginState>(LOGIN_STATE_KEYS[Platforms.Epic])) === false) {
       await logActivity(`${Platforms.Epic}: signed out, so no claim tab opened`);
+      await recordClaimHistory(listed.filter((game) => !claimedKeys.includes(epicProductKey(game.link) ?? "")).map((game) => notClaimedUpdate(game, "historyReasonSignedOut")));
       return;
     }
 
@@ -1030,6 +1046,7 @@ export const background = {
     const attempts = (await getStorageItem<ClaimAttempts>("epicClaimAttempts")) ?? {};
     const toClaim = force ? pending : excludeRecentlyAttempted(pending, attempts, now);
     const stillListed = isComplete ? listed : [...listed, ...Object.keys(attempts).map((link) => ({ link }))];
+    await recordClaimHistory(endedOfferUpdates(Platforms.Epic, Object.keys(attempts), stillListed));
     // Recorded before claiming, so even a run that dies mid-claim still
     // counts as an attempt and can't turn into a reopen-every-run loop.
     await setStorageItem("epicClaimAttempts", updateClaimAttempts(attempts, toClaim, stillListed, now));
@@ -1210,6 +1227,7 @@ export const background = {
 
     if (!force && await isSignedOut()) {
       await logActivity(`${Platforms.IndieGala}: signed out, so no claim tab opened`);
+      await recordClaimHistory(listed.filter((game) => !claimedSlugs.includes(indieGalaFreebieSlug(game.link) ?? "")).map((game) => notClaimedUpdate(game, "historyReasonSignedOut")));
       return;
     }
 
@@ -1226,6 +1244,7 @@ export const background = {
     const toClaim = force ? pending : excludeRecentlyAttempted(pending, attempts, now);
     // Recorded before claiming, so even a run that dies mid-claim still
     // counts as an attempt and can't turn into a reopen-every-run loop.
+    await recordClaimHistory(endedOfferUpdates(Platforms.IndieGala, Object.keys(attempts), listed));
     await setStorageItem(INDIEGALA_CLAIM_ATTEMPTS_KEY, updateClaimAttempts(attempts, toClaim, listed, now));
     const waiting = pending.length - toClaim.length;
     if (waiting > 0) {
@@ -1247,6 +1266,7 @@ export const background = {
       const claimed = (await getStorageItem<string[]>(INDIEGALA_CLAIMED_KEY)) ?? [];
       if (!claimed.includes(slug)) await setStorageItem(INDIEGALA_CLAIMED_KEY, [...claimed, slug]);
       await logActivity(`${Platforms.IndieGala} claim ${page}: ${report === "claimed" ? "claimed" : "already in library"}`);
+      await recordClaimHistory(claimTabUpdate(Platforms.IndieGala, url, "claimed"));
       return;
     }
     if (report === "signed-out") {
@@ -1255,10 +1275,12 @@ export const background = {
       await recordLoginState(Platforms.IndieGala, false);
       await setStorageItem(INDIEGALA_CLAIM_ATTEMPTS_KEY, {});
       await logActivity(`${Platforms.IndieGala} claim ${page}: signed out, so not claimed`);
+      await recordClaimHistory(claimTabUpdate(Platforms.IndieGala, url, "signedOut"));
       return;
     }
     const reason = report === "unreadable" ? "failed, the page lacked what the claim needs" : report;
     await logActivity(`${Platforms.IndieGala} claim ${page}: ${reason}, tried again in a day`);
+    await recordClaimHistory(claimTabUpdate(Platforms.IndieGala, url, "failed"));
   },
 
   // The daily wheel resets once per calendar day server-side regardless of how
@@ -1468,6 +1490,7 @@ export const background = {
     const toClaim = force ? unclaimed : excludeRecentlyAttempted(unclaimed, attempts, now);
     // Recorded before claiming, so even a run that dies mid-claim still
     // counts as an attempt and can't turn into a reopen-every-run loop.
+    await recordClaimHistory(endedOfferUpdates(Platforms.PrimeGaming, Object.keys(attempts), listed));
     await setStorageItem("primeGamingClaimAttempts", updateClaimAttempts(attempts, toClaim, listed, now));
     if (toClaim.length > 0) await this.claimGames(toClaim);
   },

@@ -47,6 +47,12 @@
   "freeGamesTab": {
     "message": "免費遊戲"
   },
+  "connectionsTab": {
+    "message": "帳戶"
+  },
+  "claimsTab": {
+    "message": "領取記錄"
+  },
   "autoClaimSwitch": {
     "message": "自動領取"
   },
@@ -623,5 +629,95 @@
   "welcomeAutoClaimOff": {
     "message": "自動領取已關閉：請按「立即領取」來領取。",
     "description": "Line at the top of the popup while a fresh install waits for its first claim when the Auto-claim switch is off. Names the Claim now button."
+  },
+  "connectionsSignedOut": {
+    "message": "未登入"
+  },
+  "connectionsUnchecked": {
+    "message": "尚未檢查"
+  },
+  "connectionsAccessGranted": {
+    "message": "已授權網站存取"
+  },
+  "connectionsAccessMissing": {
+    "message": "無網站存取權限"
+  },
+  "connectionsSignInPage": {
+    "message": "登入頁面"
+  },
+  "connectionsNote": {
+    "message": "這裡只列出本擴充功能領取遊戲的商店。要列出瀏覽器已登入的所有網站，需要讀取所有網站 Cookie 的權限，本擴充功能刻意不要求該權限。"
+  },
+  "claimsPeriodLabel": {
+    "message": "時間範圍"
+  },
+  "claimsPeriodDaily": {
+    "message": "每日"
+  },
+  "claimsPeriodWeekly": {
+    "message": "每週"
+  },
+  "claimsPeriodMonthly": {
+    "message": "每月"
+  },
+  "claimsPeriodYearly": {
+    "message": "每年"
+  },
+  "claimsPrevious": {
+    "message": "上一個時間範圍"
+  },
+  "claimsNext": {
+    "message": "下一個時間範圍"
+  },
+  "claimsClaimed": {
+    "message": "已領取"
+  },
+  "claimsNotClaimed": {
+    "message": "未領取"
+  },
+  "claimsCodesToRedeem": {
+    "message": "待兌換序號"
+  },
+  "claimsEmpty": {
+    "message": "此時間範圍內沒有領取或錯過的遊戲。"
+  },
+  "claimsCodePending": {
+    "message": "待兌換"
+  },
+  "claimsCodeRedeemed": {
+    "message": "已兌換"
+  },
+  "claimsRedeem": {
+    "message": "兌換"
+  },
+  "claimsMarkRedeemed": {
+    "message": "標記為已兌換"
+  },
+  "claimsRedeemCopiesCode": {
+    "message": "按「兌換」會複製序號：請貼到頁面中。"
+  },
+  "historyReasonUnconfirmed": {
+    "message": "商店頁面未確認領取"
+  },
+  "historyReasonSignedOut": {
+    "message": "未登入商店"
+  },
+  "historyReasonCaptcha": {
+    "message": "驗證碼未完成"
+  },
+  "historyReasonAction": {
+    "message": "商店頁面在等待你操作"
+  },
+  "historyReasonUnfinished": {
+    "message": "領取未完成"
+  },
+  "historyReasonFailed": {
+    "message": "領取失敗"
+  },
+  "historyReasonLinkRequired": {
+    "message": "Amazon 要求連結商店帳戶"
+  },
+  "historyReasonEnded": {
+    "message": "贈送活動在領取前已結束"
   }
 }

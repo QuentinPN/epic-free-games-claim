@@ -47,6 +47,12 @@
   "freeGamesTab": {
     "message": "Jogos grátis"
   },
+  "connectionsTab": {
+    "message": "Contas"
+  },
+  "claimsTab": {
+    "message": "Histórico"
+  },
   "autoClaimSwitch": {
     "message": "Resgate automático"
   },
@@ -623,5 +629,95 @@
   "welcomeAutoClaimOff": {
     "message": "O resgate automático está desativado: toque em Resgatar agora para resgatar.",
     "description": "Line at the top of the popup while a fresh install waits for its first claim when the Auto-claim switch is off. Names the Claim now button."
+  },
+  "connectionsSignedOut": {
+    "message": "Desconectado"
+  },
+  "connectionsUnchecked": {
+    "message": "Ainda não verificado"
+  },
+  "connectionsAccessGranted": {
+    "message": "Acesso ao site permitido"
+  },
+  "connectionsAccessMissing": {
+    "message": "Sem acesso ao site"
+  },
+  "connectionsSignInPage": {
+    "message": "Página de login"
+  },
+  "connectionsNote": {
+    "message": "Só aparecem as lojas em que a extensão resgata jogos. Listar todos os sites em que seu navegador está conectado exigiria permissão para ler os cookies de todos os sites, e a extensão não pede isso de propósito."
+  },
+  "claimsPeriodLabel": {
+    "message": "Período"
+  },
+  "claimsPeriodDaily": {
+    "message": "Diário"
+  },
+  "claimsPeriodWeekly": {
+    "message": "Semanal"
+  },
+  "claimsPeriodMonthly": {
+    "message": "Mensal"
+  },
+  "claimsPeriodYearly": {
+    "message": "Anual"
+  },
+  "claimsPrevious": {
+    "message": "Período anterior"
+  },
+  "claimsNext": {
+    "message": "Próximo período"
+  },
+  "claimsClaimed": {
+    "message": "Resgatados"
+  },
+  "claimsNotClaimed": {
+    "message": "Não resgatados"
+  },
+  "claimsCodesToRedeem": {
+    "message": "Códigos a resgatar"
+  },
+  "claimsEmpty": {
+    "message": "Nada resgatado nem perdido neste período."
+  },
+  "claimsCodePending": {
+    "message": "Código a resgatar"
+  },
+  "claimsCodeRedeemed": {
+    "message": "Código resgatado"
+  },
+  "claimsRedeem": {
+    "message": "Resgatar"
+  },
+  "claimsMarkRedeemed": {
+    "message": "Marcar resgatado"
+  },
+  "claimsRedeemCopiesCode": {
+    "message": "Resgatar copia o código: cole na página."
+  },
+  "historyReasonUnconfirmed": {
+    "message": "A página da loja não confirmou o resgate"
+  },
+  "historyReasonSignedOut": {
+    "message": "Não conectado à loja"
+  },
+  "historyReasonCaptcha": {
+    "message": "Um captcha não foi resolvido"
+  },
+  "historyReasonAction": {
+    "message": "A página da loja aguardava uma ação sua"
+  },
+  "historyReasonUnfinished": {
+    "message": "O resgate não terminou"
+  },
+  "historyReasonFailed": {
+    "message": "O resgate falhou"
+  },
+  "historyReasonLinkRequired": {
+    "message": "A Amazon pediu para vincular a conta da loja"
+  },
+  "historyReasonEnded": {
+    "message": "A oferta acabou antes do resgate"
   }
 }

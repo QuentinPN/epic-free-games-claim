@@ -47,6 +47,12 @@
   "freeGamesTab": {
     "message": "Jeux gratuits"
   },
+  "connectionsTab": {
+    "message": "Comptes"
+  },
+  "claimsTab": {
+    "message": "Historique"
+  },
   "autoClaimSwitch": {
     "message": "Récupération auto"
   },
@@ -623,5 +629,95 @@
   "welcomeAutoClaimOff": {
     "message": "La récupération auto est désactivée : appuyez sur Récupérer pour récupérer.",
     "description": "Line at the top of the popup while a fresh install waits for its first claim when the Auto-claim switch is off. Names the Claim now button."
+  },
+  "connectionsSignedOut": {
+    "message": "Déconnecté"
+  },
+  "connectionsUnchecked": {
+    "message": "Pas encore vérifié"
+  },
+  "connectionsAccessGranted": {
+    "message": "Accès au site autorisé"
+  },
+  "connectionsAccessMissing": {
+    "message": "Pas d’accès au site"
+  },
+  "connectionsSignInPage": {
+    "message": "Page de connexion"
+  },
+  "connectionsNote": {
+    "message": "Seules les boutiques où l’extension récupère des jeux sont listées. Lister tous les sites où votre navigateur est connecté demanderait l’autorisation de lire les cookies de tous les sites, que l’extension ne demande volontairement pas."
+  },
+  "claimsPeriodLabel": {
+    "message": "Période"
+  },
+  "claimsPeriodDaily": {
+    "message": "Jour"
+  },
+  "claimsPeriodWeekly": {
+    "message": "Semaine"
+  },
+  "claimsPeriodMonthly": {
+    "message": "Mois"
+  },
+  "claimsPeriodYearly": {
+    "message": "Année"
+  },
+  "claimsPrevious": {
+    "message": "Période précédente"
+  },
+  "claimsNext": {
+    "message": "Période suivante"
+  },
+  "claimsClaimed": {
+    "message": "Récupérés"
+  },
+  "claimsNotClaimed": {
+    "message": "Non récupérés"
+  },
+  "claimsCodesToRedeem": {
+    "message": "Codes à utiliser"
+  },
+  "claimsEmpty": {
+    "message": "Rien de récupéré ni de manqué sur cette période."
+  },
+  "claimsCodePending": {
+    "message": "Code à utiliser"
+  },
+  "claimsCodeRedeemed": {
+    "message": "Code utilisé"
+  },
+  "claimsRedeem": {
+    "message": "Utiliser"
+  },
+  "claimsMarkRedeemed": {
+    "message": "Marquer utilisé"
+  },
+  "claimsRedeemCopiesCode": {
+    "message": "Utiliser copie le code : collez-le sur la page."
+  },
+  "historyReasonUnconfirmed": {
+    "message": "La page de la boutique n’a pas confirmé la récupération"
+  },
+  "historyReasonSignedOut": {
+    "message": "Pas connecté à la boutique"
+  },
+  "historyReasonCaptcha": {
+    "message": "Un captcha n’a pas été résolu"
+  },
+  "historyReasonAction": {
+    "message": "La page de la boutique attendait une action de votre part"
+  },
+  "historyReasonUnfinished": {
+    "message": "La récupération n’a pas abouti"
+  },
+  "historyReasonFailed": {
+    "message": "La récupération a échoué"
+  },
+  "historyReasonLinkRequired": {
+    "message": "Amazon a demandé de lier le compte de la boutique"
+  },
+  "historyReasonEnded": {
+    "message": "L’offre a pris fin avant d’être récupérée"
   }
 }

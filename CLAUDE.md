@@ -64,10 +64,29 @@ a warning annotation. When a store's markup or API changes, update the canary al
   the popup's pending-redemptions list
 - `popup/` — React popup UI (`App.tsx`, `main.tsx`)
 - `components/` — React components (Settings, GamesList, GameCard, FrequencySelect, `FirstClaimNote`, …).
-  `Icon.tsx` holds the SVG icons (warning / heart / close, in the text colour): no emoji or glyph
+  `Icon.tsx` holds the SVG icons (warning / heart / close / chevrons, in the text colour): no emoji or glyph
   icons in components. `GamesList` shows "Coming next" (upcoming games) as its own section under the
   current ones; the `showFutureGames` setting shows or hides it (it is no filter chip any more), and a
   card's one meta line is `popupText.ts`'s `gameMetaLine` ("Epic Games · Free until Nov 13")
+- Popup tabs (`enums/activeTabs.ts`, listed in `App.tsx`'s `TABS`): Settings, Free Games,
+  **Connections** (`Connections.tsx`: each supported store's stored sign-in state via `loginDisplay`,
+  whether its optional site access is granted, and its sign-in page from `loginState.ts`'s
+  `storeLoginUrl`; sends the throttled `recheckLogins`. Only supported stores: listing every signed-in
+  site would need the `cookies` permission on all sites, deliberately not requested) and **Claims**
+  (`ClaimsHistory.tsx`: Daily / Weekly / Monthly / Yearly calendar periods in local time, weeks from
+  Monday, with counts and the claimed / not-claimed lists by store; a pending code has Copy, Redeem
+  (`redeemLink`) and Mark redeemed, which goes through `removePendingRedemption`)
+- `utils/claimHistory.ts` — the Claims tab's history (`claimHistory` in storage.local, capped at 2000
+  entries, oldest update dropped): one entry per store and game (`claimHistoryGameId`), status
+  `claimed` / `notClaimed` / `codePending` / `codeRedeemed`, a reason as a pinned message key. A status
+  only moves toward claimed/redeemed (a step back only for a new reason; claimed and redeemed are
+  final). **Only the background writes it** (`recordClaimHistory`, serialized); content scripts and the
+  popup call `noteClaimHistory`, which sends a `claimHistory` message. Hooks: `claimGames` records each
+  game it opens a tab for as `notClaimed` "unconfirmed" (and the rest "signed out" when a run stops);
+  claim-tab outcomes (Epic's `reportHealth` / `epicClaimSignedOut`, IndieGala's report, Steam's and
+  GOG's claim tabs, Prime Gaming's offer pages) update it; the signed-out gates and the claim-attempt
+  pruning (`endedOfferUpdates`: a tried offer no longer listed has ended) mark the rest; codes come from
+  `addPendingRedemption` / `removePendingRedemption` and the Prime tab that reveals one
 - `hooks/useStorage.ts` — typed wrapper over `browser.storage` (`useStorage` writes back what it read;
   `useStorageValue` is read-only and live, which `GamesList` uses for every game list so it updates
   while the install listing finishes); `hooks/useOptionalAccess.ts` — granted

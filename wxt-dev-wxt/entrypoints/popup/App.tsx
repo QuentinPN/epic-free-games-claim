@@ -12,7 +12,17 @@ import SponsorMilestonePrompt from "@/entrypoints/components/SponsorMilestonePro
 import FirstClaimNote from "@/entrypoints/components/FirstClaimNote.tsx";
 import WhatsNewCard from "@/entrypoints/components/WhatsNewCard.tsx";
 import {usePromptChoice} from "@/entrypoints/hooks/usePromptChoice.ts";
-import {t} from "@/entrypoints/utils/i18n.ts";
+import Connections from "@/entrypoints/components/Connections.tsx";
+import ClaimsHistory from "@/entrypoints/components/ClaimsHistory.tsx";
+import {MessageKey, t} from "@/entrypoints/utils/i18n.ts";
+import {requestLoginRecheck} from "@/entrypoints/utils/loginState.ts";
+
+const TABS: { tab: ActiveTabs; label: MessageKey }[] = [
+    {tab: ActiveTabs.MAIN, label: "settingsTab"},
+    {tab: ActiveTabs.FREE_GAMES, label: "freeGamesTab"},
+    {tab: ActiveTabs.CONNECTIONS, label: "connectionsTab"},
+    {tab: ActiveTabs.CLAIMS, label: "claimsTab"},
+];
 
 function App() {
     const [activeTab, setActiveTab] = useStorage<ActiveTabs>("activeTab", ActiveTabs.MAIN);
@@ -24,11 +34,8 @@ function App() {
         void setBadgeText("");
     }, []);
 
-    // Picks up sign-ins GOG, IndieGala and Prime Gaming can't report from their
-    // own pages. Nothing listens during tests or an extension reload.
-    useEffect(() => {
-        browser.runtime.sendMessage({target: "background", action: "recheckLogins"}).catch(() => {});
-    }, []);
+    // Picks up sign-ins GOG, IndieGala and Prime Gaming can't report from their own pages.
+    useEffect(requestLoginRecheck, []);
 
     return (
         <div className="App">
@@ -41,17 +48,17 @@ function App() {
             {choice === 'review' && <ReviewPrompt claimedCount={claimedCount} onAnswered={answered}/>}
             {choice === 'sponsor' && <SponsorMilestonePrompt claimedCount={claimedCount} onAnswered={answered}/>}
             <nav className="tabs" aria-label={t("tabsLabel")}>
-                <button type="button" onClick={() => setActiveTab(ActiveTabs.MAIN)}
-                        className={activeTab === ActiveTabs.MAIN ? 'active' : ''}
-                        aria-current={activeTab === ActiveTabs.MAIN ? 'page' : undefined}>{t("settingsTab")}
-                </button>
-                <button type="button" onClick={() => setActiveTab(ActiveTabs.FREE_GAMES)}
-                        className={activeTab === ActiveTabs.FREE_GAMES ? 'active' : ''}
-                        aria-current={activeTab === ActiveTabs.FREE_GAMES ? 'page' : undefined}>{t("freeGamesTab")}
-                </button>
+                {TABS.map(({tab, label}) => (
+                    <button type="button" key={tab} onClick={() => setActiveTab(tab)}
+                            className={activeTab === tab ? 'active' : ''}
+                            aria-current={activeTab === tab ? 'page' : undefined}>{t(label)}
+                    </button>
+                ))}
             </nav>
             {activeTab === ActiveTabs.MAIN && <Settings/>}
             {activeTab === ActiveTabs.FREE_GAMES && <GamesList/>}
+            {activeTab === ActiveTabs.CONNECTIONS && <Connections/>}
+            {activeTab === ActiveTabs.CLAIMS && <ClaimsHistory/>}
             <Footer/>
         </div>
     );

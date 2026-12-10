@@ -4,6 +4,8 @@ const PATHS = {
     warning: "M8 2.5 14.5 13.5h-13ZM8 6.5v3.2M8 11.6v.1",
     heart: "M8 13.5S2.5 10.2 2.5 6.3A2.9 2.9 0 0 1 8 5a2.9 2.9 0 0 1 5.5 1.3c0 3.9-5.5 7.2-5.5 7.2Z",
     close: "M4 4l8 8M12 4l-8 8",
+    chevronLeft: "M10 3.5 5.5 8l4.5 4.5",
+    chevronRight: "M6 3.5 10.5 8 6 12.5",
 } as const;
 
 interface IconProps {
