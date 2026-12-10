@@ -1,8 +1,8 @@
 // Captures the real Chrome popup at 2x in each view of views.mjs for the store images,
 // plus where the elements the callouts point at are (raw-ui/chrome/rects.js).
 // Run from wxt-dev-wxt/ after `npm run build`: node ../store-assets/tools/capture.mjs
-// With --locale <name> (a key of source/i18n/locales.json, e.g. pt_BR; or
-// STORE_LOCALE=pt_BR) Chrome itself runs in that UI language, so the popup shows
+// With --locale <name> (a key of source/i18n/locales.json, e.g. fr; or
+// STORE_LOCALE=fr) Chrome itself runs in that UI language, so the popup shows
 // the catalogue and the date and hour formats a user there gets; the captures go
 // to raw-ui/chrome/<name>/. macOS: through tools/chrome-applelanguages.sh (Chrome
 // ignores --lang on macOS). Linux and Windows: --lang=<tag> (LANGUAGE too on Linux).
@@ -30,7 +30,7 @@ const { VIEWS, viewStorage } = await import("./views.mjs");
 function localeArgument() {
     const i = process.argv.indexOf("--locale");
     const name = i >= 0 ? process.argv[i + 1] : process.env.STORE_LOCALE;
-    if (i >= 0 && !name) throw new Error("--locale needs a name, e.g. --locale pt_BR");
+    if (i >= 0 && !name) throw new Error("--locale needs a name, e.g. --locale fr");
     if (name === "en") throw new Error("English is the default: run without --locale");
     return name || null;
 }

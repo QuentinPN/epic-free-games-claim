@@ -5,7 +5,7 @@
 # capture.mjs --locale runs this as Playwright's browser executable, because
 # Playwright refuses arguments that aren't --switches.
 #   STORE_CHROME_BINARY   the Chrome to start (capture.mjs passes Playwright's Chromium)
-#   STORE_APPLE_LANGUAGE  the language tag, e.g. pt-BR
+#   STORE_APPLE_LANGUAGE  the language tag, e.g. fr
 # Chrome also reads "(<tag>)" as a page to open, and headless Chrome allows only one
 # start page, so Playwright's trailing about:blank is dropped.
 args=("$@")

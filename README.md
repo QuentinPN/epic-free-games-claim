@@ -27,7 +27,7 @@ Download from the [latest release](https://github.com/QuentinPN/epic-free-games-
 - Connections tab: sign-in status and site access for each store.
 - Claims tab: history of claimed and missed games by day, week, month or year, with codes to copy or redeem.
 - Explains store errors.
-- Available in 8 languages.
+- Available in English and French.
 
 <p>
   <img src="docs/readme/screenshot-2-settings.png" width="49%" alt="Settings: stores and schedule">

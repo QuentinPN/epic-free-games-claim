@@ -13,7 +13,7 @@
   },
   "catalogLocale": {
     "message": "en",
-    "description": "Not shown. Set it to this file's folder name (for example de or pt_BR): it picks the plural rules for counts such as \"3 games claimed\"."
+    "description": "Not shown. Set it to this file's folder name (en or fr): it picks the plural rules for counts such as \"3 games claimed\"."
   },
   "headerClaimedCount_one": {
     "message": "$COUNT$ game claimed",
