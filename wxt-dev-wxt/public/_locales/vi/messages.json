@@ -492,33 +492,6 @@
   "pendingOpenOnAmazon": {
     "message": "Mở trên Amazon"
   },
-  "reviewPromptTitle": {
-    "message": "Bạn có thích Free Games Collector không?"
-  },
-  "reviewPromptBody_one": {
-    "message": "Tiện ích đã nhận $COUNT$ game cho bạn. Một đánh giá nhanh giúp người chơi khác tìm thấy nó.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "1"
-      }
-    }
-  },
-  "reviewPromptBody_other": {
-    "message": "Tiện ích đã nhận $COUNT$ game cho bạn. Một đánh giá nhanh giúp người chơi khác tìm thấy nó.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "reviewPromptRate": {
-    "message": "Đánh giá"
-  },
-  "promptNotNow": {
-    "message": "Để sau"
-  },
   "badgeUpdated": {
     "message": "Mới"
   },

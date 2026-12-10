@@ -209,17 +209,6 @@ select {
   border-color: var(--brand);
 }
 
-.btn-quiet {
-  background: none;
-  border-color: var(--line);
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.btn-quiet:hover {
-  color: var(--text);
-}
-
 /* ---------- Settings groups ---------- */
 
 .group {
@@ -587,11 +576,6 @@ button.health-status:hover {
   margin-bottom: 2px;
   font-size: 13px;
   font-weight: 650;
-}
-
-.prompt-card p {
-  margin-bottom: 9px;
-  color: var(--muted);
 }
 
 /* Wraps: an action that doesn't fit drops to its own line. */

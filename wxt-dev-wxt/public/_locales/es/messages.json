@@ -492,33 +492,6 @@
   "pendingOpenOnAmazon": {
     "message": "Abrir en Amazon"
   },
-  "reviewPromptTitle": {
-    "message": "¿Te gusta Free Games Collector?"
-  },
-  "reviewPromptBody_one": {
-    "message": "Ya reclamó $COUNT$ juego por ti. Una valoración rápida ayuda a otros jugadores a encontrarlo.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "1"
-      }
-    }
-  },
-  "reviewPromptBody_other": {
-    "message": "Ya reclamó $COUNT$ juegos por ti. Una valoración rápida ayuda a otros jugadores a encontrarlo.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "reviewPromptRate": {
-    "message": "Valorar"
-  },
-  "promptNotNow": {
-    "message": "Ahora no"
-  },
   "badgeUpdated": {
     "message": "New"
   },

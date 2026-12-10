@@ -492,33 +492,6 @@
   "pendingOpenOnAmazon": {
     "message": "在 Amazon 開啟"
   },
-  "reviewPromptTitle": {
-    "message": "喜歡 Free Games Collector 嗎？"
-  },
-  "reviewPromptBody_one": {
-    "message": "它已為你領取了 $COUNT$ 款遊戲。花幾秒評個分，能幫其他玩家找到它。",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "1"
-      }
-    }
-  },
-  "reviewPromptBody_other": {
-    "message": "它已為你領取了 $COUNT$ 款遊戲。花幾秒評個分，能幫其他玩家找到它。",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "reviewPromptRate": {
-    "message": "去評分"
-  },
-  "promptNotNow": {
-    "message": "以後再說"
-  },
   "badgeUpdated": {
     "message": "新"
   },
