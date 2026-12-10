@@ -340,13 +340,23 @@ describe('ending the first claim wait', () => {
     expect(await getStorageItem('lastOpened')).toBeFalsy();
   });
 
-  it('leaves an existing user alone: no lastOpened stamp, no alarm cleared', async () => {
+  it('ends the wait after the alarm already cleared firstClaimAt', async () => {
+    const runner = Object.create(background);
+
+    await runner.getFreeGamesList(true, async () => { runner.storeChecksThisRun = 1; });
+
+    expect(await getStorageItem('lastOpened')).toBeTruthy();
+  });
+
+  it('leaves an existing user alone: no lastOpened change, no alarm cleared', async () => {
+    const lastOpened = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    await setStorageItem('lastOpened', lastOpened);
     const clear = vi.spyOn(fakeBrowser.alarms, 'clear');
     const runner = Object.create(background);
 
     await runner.getFreeGamesList(true, async () => { runner.storeChecksThisRun = 1; });
 
-    expect(await getStorageItem('lastOpened')).toBeNull();
+    expect(await getStorageItem('lastOpened')).toBe(lastOpened);
     expect(clear).not.toHaveBeenCalled();
   });
 

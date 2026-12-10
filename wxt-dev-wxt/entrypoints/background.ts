@@ -449,14 +449,18 @@ export const background = {
   // Any run that reached a store ("Claim now", "Try again", scheduled) ends
   // the wait after install: the popup stops showing when it runs and the
   // alarm goes. lastOpened is stamped only if unset so a run never moves it.
-  // Only while a wait is on (firstClaimAt set): any other run belongs to an
-  // existing user and changes nothing.
+  // Only for a fresh install: a wait is on (firstClaimAt set) or the alarm
+  // already ended it (no lastOpened). Any other run belongs to an existing
+  // user and changes nothing.
   // Never throws: a failed write must not break the run's bookkeeping.
   async endFirstClaimWait() {
     try {
-      if ((await getStorageItem(FIRST_CLAIM_AT_KEY)) == null) return;
-      await setStorageItem(FIRST_CLAIM_AT_KEY, null);
-      await browser.alarms.clear(FIRST_CLAIM_ALARM);
+      const waiting = (await getStorageItem(FIRST_CLAIM_AT_KEY)) != null;
+      if (!waiting && (await getStorageItem("lastOpened"))) return;
+      if (waiting) {
+        await setStorageItem(FIRST_CLAIM_AT_KEY, null);
+        await browser.alarms.clear(FIRST_CLAIM_ALARM);
+      }
       if (!(await getStorageItem("lastOpened"))) {
         await setStorageItem("lastOpened", new Date().toISOString());
       }

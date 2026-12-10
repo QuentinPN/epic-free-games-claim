@@ -134,8 +134,8 @@ a warning annotation. When a store's markup or API changes, update the canary al
   unset and `firstClaimAt` is a valid date: at that time, or a minute from now when it has passed
   (Firefox keeps no alarms). Any run that reached a store, "Claim now" included, ends the wait through
   `endFirstClaimWait`: it clears `firstClaimAt` and the alarm, and stamps `lastOpened`
-  only if unset. It does nothing unless a wait is on (`firstClaimAt` set), so existing users' runs
-  change nothing. Install only
+  only if unset. It does nothing unless a wait is on (`firstClaimAt` set) or `lastOpened` is unset (the alarm
+  already ended the wait), so existing users' runs change nothing. Install only
   lists Epic's games, extras included (`listGamesAfterInstall`, never claims): Steam claims whatever
   is not already in its stored list, so listing it early would make the first claim skip it),
   `popupText.ts`'s `firstClaimLabel` words when the first claim runs; the popup's `FirstClaimNote` shows it as one
