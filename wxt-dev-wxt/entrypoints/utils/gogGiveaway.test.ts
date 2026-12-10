@@ -3,7 +3,6 @@ import {
   buildRedeemUrl,
   extractRedeemCodeParam,
   GOG_CLAIM_URL,
-  GOG_HOME_URL,
   GOG_HOMEPAGE_URL,
   GOG_REDEEM_URL,
   GOG_STATUS_URL,
