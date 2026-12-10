@@ -47,8 +47,7 @@ export function pendingRedemptionKey(entry: PendingRedemption): string {
     return entry.code || entry.redeemUrl;
 }
 
-// Best-effort, and shared with problemReport.ts's Firefox report: clipboard
-// access from a backgrounded/unfocused claim tab can
+// Best-effort: clipboard access from a backgrounded/unfocused claim tab can
 // be denied by the browser regardless of permissions, so a failure here must
 // never be treated as the fallback itself failing — the storage record (and
 // the tab staying open) is what actually preserves the code either way.

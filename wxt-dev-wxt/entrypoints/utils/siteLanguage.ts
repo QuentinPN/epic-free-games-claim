@@ -6,7 +6,7 @@ const languageOf = (tag: string): string => tag.split("-")[0].toLowerCase();
  * A svitspindler.com address with `lang=<catalog>` added, so the page opens in
  * the language the popup is shown in. Left unchanged when:
  * - the build is Firefox's: Mozilla counts browser settings as technical data
- *   that needs opt-in consent (the uninstall address drops `lang` there too);
+ *   that needs opt-in consent;
  * - the catalog is English: it is the fallback for every language without a
  *   translation, so the website reads the browser's own language instead.
  * Existing parameters stay first and a `#section` stays last. Call it where the

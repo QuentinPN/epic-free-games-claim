@@ -2,8 +2,8 @@ import { getStorageItem, setStorageItem } from "@/entrypoints/hooks/useStorage.t
 import { describeError } from "@/entrypoints/utils/diagnosticText.ts";
 
 // A short record of what the extension did lately (runs, store failures,
-// claim tabs and what they found), so a problem report shows what happened
-// rather than only the last error. Written by the background only; English,
+// claim tabs and what they found), so what happened is kept rather than
+// only the last error. Written by the background only; English,
 // like the rest of the diagnostics. Public store data only: page addresses
 // without their query, Epic's own labels, error messages, never page text.
 export const ACTIVITY_LOG_KEY = "activityLog";
@@ -62,20 +62,6 @@ export function logError(where: string, error: unknown, now: Date = new Date()):
 export async function readActivityLog(): Promise<ActivityEntry[]> {
     const stored = await getStorageItem<unknown>(ACTIVITY_LOG_KEY);
     return Array.isArray(stored) ? stored.filter(isActivityEntry) : [];
-}
-
-// Newest first, as many lines as fit in `budget` characters (with their
-// line breaks), so the oldest are what a report leaves out.
-export function formatActivity(entries: readonly ActivityEntry[], budget: number): string[] {
-    const lines: string[] = [];
-    let used = 0;
-    for (const entry of [...entries].reverse()) {
-        const line = `  ${entry.at} ${entry.text}`;
-        if (used + line.length + 1 > budget) break;
-        lines.push(line);
-        used += line.length + 1;
-    }
-    return lines;
 }
 
 // Where a tab is, for the log: host and path only. A query can carry a

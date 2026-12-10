@@ -36,9 +36,7 @@ vi.mock('../utils/indieGalaGiveaway', async (importOriginal) => {
 // tests narrow it per runner via readGrantedAccess. It does not implement the
 // toolbar badge either (any run sets it).
 beforeEach(() => {
-  // Not in fake-browser either; the lifecycle suites below read what it was given.
-  vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockResolvedValue(undefined as never);
-  // getManifest throws in fake-browser; the uninstall address reads the version from it.
+  // getManifest throws in fake-browser; the activity log reads the version from it.
   vi.spyOn(fakeBrowser.runtime, 'getManifest' as never).mockReturnValue({ version: '4.1.0' } as never);
   vi.spyOn(fakeBrowser.permissions, 'contains').mockResolvedValue(true as never);
   vi.spyOn(fakeBrowser.action, 'setBadgeText' as never).mockResolvedValue(undefined as never);
@@ -52,7 +50,6 @@ function withAccess(runner: { readGrantedAccess: () => Promise<ReadonlySet<Acces
 describe('handleInstall', () => {
   beforeEach(() => {
     fakeBrowser.reset();
-    // The install opens a tab; calls and stubs from one test must not leak into the next.
     vi.spyOn(fakeBrowser.tabs, 'create').mockReset().mockResolvedValue({} as never);
   });
 
@@ -69,8 +66,6 @@ describe('handleInstall', () => {
 
     expect(claims).toBe(0);
     expect(await getStorageItem('lastOpened')).toBeNull();
-    // The version stub reaches setUninstallPage's success path, not its catch.
-    expect(fakeBrowser.runtime.setUninstallURL).toHaveBeenCalledWith(expect.stringContaining('&v=4.1.0&'));
   });
 
   it('waits 30 minutes from install', async () => {
@@ -84,126 +79,17 @@ describe('handleInstall', () => {
 
     expect(await getStorageItem('firstClaimAt')).toBe('2026-12-04T10:30:00.000Z');
     expect((await fakeBrowser.alarms.get('firstClaim'))?.scheduledTime).toBe(Date.parse('2026-12-04T10:30:00.000Z'));
-    expect(await getStorageItem('welcomePending')).toBe(true);
   });
 
-  it('opens the setup section of the website', async () => {
+  // Privacy: nothing is opened on the website at install.
+  it('opens no tab at install', async () => {
     const create = vi.spyOn(fakeBrowser.tabs, 'create').mockResolvedValue({} as never);
     const runner = Object.create(background);
     runner.listGamesAfterInstall = async () => {};
 
     await runner.handleInstall({ reason: 'install' });
 
-    expect(create).toHaveBeenCalledTimes(1);
-    expect(create).toHaveBeenCalledWith({ url: 'https://svitspindler.com/free-game-claimer?welcome=1#setup', active: true });
-  });
-
-  it("opens the setup section in the popup's language when it has a translation", async () => {
-    const englishGetMessage = fakeBrowser.i18n.getMessage;
-    const getMessage = vi.spyOn(fakeBrowser.i18n, 'getMessage').mockImplementation(((name: string, substitutions?: string | string[]) =>
-      name === 'catalogLocale' ? 'zh_CN' : englishGetMessage(name, substitutions)) as typeof englishGetMessage);
-    const create = vi.spyOn(fakeBrowser.tabs, 'create').mockResolvedValue({} as never);
-    const runner = Object.create(background);
-    runner.listGamesAfterInstall = async () => {};
-
-    try {
-      await runner.handleInstall({ reason: 'install' });
-    } finally {
-      getMessage.mockRestore();
-    }
-
-    expect(create).toHaveBeenCalledWith({ url: 'https://svitspindler.com/free-game-claimer?welcome=1&lang=zh-CN#setup', active: true });
-  });
-
-  it('still lists and schedules when the tab cannot open', async () => {
-    vi.spyOn(fakeBrowser.tabs, 'create').mockRejectedValue(new Error('no window') as never);
-    const runner = Object.create(background);
-    let listed = 0;
-    runner.listGamesAfterInstall = async () => { listed++; };
-
-    await runner.handleInstall({ reason: 'install' });
-
-    expect(listed).toBe(1);
-    expect(await getStorageItem('firstClaimAt')).not.toBeNull();
-  });
-
-  describe('uninstall address', () => {
-    const uninstallUrl = (installed?: string) =>
-      'https://svitspindler.com/uninstall?extension=Free+Game+Claimer&v=4.1.0&browser=chrome&lang=en-US' +
-      (installed ? `&installed=${installed}` : '');
-
-    beforeEach(() => {
-      // One spy per test: calls from the global stub must not count.
-      vi.mocked(fakeBrowser.runtime.setUninstallURL).mockClear();
-    });
-
-    it('is set on install with today as the install date, before the welcome tab opens', async () => {
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date('2026-12-04T23:30:00Z'));
-      const order: string[] = [];
-      const set = vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockImplementation((async () => { order.push('uninstall'); }) as never);
-      vi.spyOn(fakeBrowser.tabs, 'create').mockImplementation((async () => { order.push('tab'); return {}; }) as never);
-      const runner = Object.create(background);
-      runner.listGamesAfterInstall = async () => {};
-
-      await runner.handleInstall({ reason: 'install' });
-      vi.useRealTimers();
-
-      expect(set).toHaveBeenCalledExactlyOnceWith(uninstallUrl('2026-12-04'));
-      expect(order).toEqual(['uninstall', 'tab']);
-      expect(await getStorageItem('installedOn')).toBe('2026-12-04');
-    });
-
-    it('is set again on an update with the saved date, and opens no tab', async () => {
-      await setStorageItem('installedOn', '2026-11-20');
-      const set = vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockResolvedValue(undefined as never);
-      const create = vi.spyOn(fakeBrowser.tabs, 'create').mockResolvedValue({} as never);
-      const runner = Object.create(background);
-
-      await runner.handleInstall({ reason: 'update', previousVersion: '4.0.0' });
-
-      expect(set).toHaveBeenCalledExactlyOnceWith(uninstallUrl('2026-11-20'));
-      expect(create).not.toHaveBeenCalled();
-    });
-
-    it('leaves installed out for a user who updated from before the date was saved', async () => {
-      const set = vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockResolvedValue(undefined as never);
-      const runner = Object.create(background);
-
-      await runner.handleInstall({ reason: 'update', previousVersion: '3.6.0' });
-
-      expect(set).toHaveBeenCalledExactlyOnceWith(uninstallUrl());
-      expect(String(set.mock.calls[0][0])).not.toContain('undefined');
-    });
-
-    it('is set again when the browser starts', async () => {
-      await setStorageItem('installedOn', '2026-11-20');
-      const set = vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockResolvedValue(undefined as never);
-      const create = vi.spyOn(fakeBrowser.tabs, 'create').mockResolvedValue({} as never);
-      const runner = Object.create(background);
-      runner.checkIfActiveAndDue = async () => {};
-
-      await runner.handleStartup();
-
-      expect(set).toHaveBeenCalledExactlyOnceWith(uninstallUrl('2026-11-20'));
-      expect(create).not.toHaveBeenCalled();
-    });
-
-    it('still lists, schedules and opens the tab when the browser refuses the address', async () => {
-      const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
-      vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockRejectedValue(new Error('not supported') as never);
-      const create = vi.spyOn(fakeBrowser.tabs, 'create').mockResolvedValue({} as never);
-      const runner = Object.create(background);
-      let listed = 0;
-      runner.listGamesAfterInstall = async () => { listed++; };
-
-      await expect(runner.handleInstall({ reason: 'install' })).resolves.toBeUndefined();
-
-      expect(listed).toBe(1);
-      expect(create).toHaveBeenCalledTimes(1);
-      expect(errors).toHaveBeenCalled();
-      errors.mockRestore();
-    });
+    expect(create).not.toHaveBeenCalled();
   });
 
   it('lists the games after install', async () => {
@@ -426,7 +312,6 @@ describe('ending the first claim wait', () => {
 
   async function startWaiting() {
     await setStorageItem('firstClaimAt', firstClaimAt);
-    await setStorageItem('welcomePending', true);
     await fakeBrowser.alarms.create('firstClaim', { when: Date.parse(firstClaimAt) });
   }
 
@@ -437,7 +322,6 @@ describe('ending the first claim wait', () => {
     await runner.getFreeGamesList(true, async () => { runner.storeChecksThisRun = 1; });
 
     expect(await getStorageItem('firstClaimAt')).toBeNull();
-    expect(await getStorageItem('welcomePending')).toBe(false);
     expect(await fakeBrowser.alarms.get('firstClaim')).toBeUndefined();
     expect(await getStorageItem('lastOpened')).toBeTruthy();
   });
@@ -452,7 +336,6 @@ describe('ending the first claim wait', () => {
     });
 
     expect(await getStorageItem('firstClaimAt')).toBe(firstClaimAt);
-    expect(await getStorageItem('welcomePending')).toBe(true);
     expect(await fakeBrowser.alarms.get('firstClaim')).toBeDefined();
     expect(await getStorageItem('lastOpened')).toBeFalsy();
   });
@@ -465,15 +348,6 @@ describe('ending the first claim wait', () => {
 
     expect(await getStorageItem('lastOpened')).toBeNull();
     expect(clear).not.toHaveBeenCalled();
-  });
-
-  it('ends the wait after the alarm already cleared firstClaimAt', async () => {
-    await setStorageItem('welcomePending', true);
-    const runner = Object.create(background);
-
-    await runner.getFreeGamesList(true, async () => { runner.storeChecksThisRun = 1; });
-
-    expect(await getStorageItem('welcomePending')).toBe(false);
   });
 
   it('does not move an existing lastOpened', async () => {
@@ -1668,7 +1542,7 @@ describe('IndieGala claim records', () => {
     expect(await getStorageItem('indieGalaLoggedIn')).toBe(false);
   });
 
-  it('logs each claim tab\'s outcome for problem reports', async () => {
+  it('logs each claim tab\'s outcome', async () => {
     const runner = Object.create(background);
 
     await reportOutcome(runner, 'claimed');
@@ -3511,7 +3385,7 @@ describe('store health', () => {
     expect(await claimProblem()).toBeNull();
   });
 
-  // What the page showed goes in the record for problem reports, and in the
+  // What the page showed goes in the record, and in the
   // activity log with the page it was on (no query: it can hold a purchase token).
   it('keeps a claim tab\'s note on its page and logs the outcome with the page', async () => {
     const runner = Object.create(background);

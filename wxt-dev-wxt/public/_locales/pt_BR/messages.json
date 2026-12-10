@@ -186,12 +186,6 @@
       }
     }
   },
-  "reportProblem": {
-    "message": "Relatar este problema"
-  },
-  "reportProblemFooter": {
-    "message": "Relatar um problema"
-  },
   "dialogClose": {
     "message": "Fechar"
   },
@@ -279,12 +273,6 @@
   },
   "captchaTabTitle": {
     "message": "Captcha"
-  },
-  "healthReportIfRepeats": {
-    "message": "Continua acontecendo?"
-  },
-  "healthReportIt": {
-    "message": "Relatar"
   },
   "healthRetry": {
     "message": "Tentar de novo"
@@ -531,9 +519,6 @@
   "promptNotNow": {
     "message": "Agora não"
   },
-  "reviewPromptReport": {
-    "message": "Não funciona? Avise"
-  },
   "sponsorCardTitle_one": {
     "message": "Já resgatou $COUNT$ jogo para você",
     "placeholders": {
@@ -607,17 +592,9 @@
   "whatsNewReadMore": {
     "message": "Saiba mais"
   },
-  "welcomeTitle": {
-    "message": "Como o Free Game Claimer funciona",
-    "description": "Title of the welcome card at the top of the popup, shown to fresh installs."
-  },
-  "welcomeText": {
-    "message": "Ele resgata jogos grátis com as contas das lojas em que você está conectado neste navegador. Se você já está conectado, não há nada a fazer.",
-    "description": "Body of the welcome card: explains that claiming uses the store accounts already signed in in this browser."
-  },
   "welcomeFirstClaimAt": {
     "message": "Primeiro resgate às $TIME$",
-    "description": "Status line on the welcome card: the first claim runs today at this time. $TIME$ is a clock time.",
+    "description": "Line at the top of the popup while a fresh install waits for its first claim: the first claim runs today at this time. $TIME$ is a clock time.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -627,7 +604,7 @@
   },
   "welcomeFirstClaimTomorrow": {
     "message": "Primeiro resgate amanhã às $TIME$",
-    "description": "Status line on the welcome card: the first claim runs tomorrow at this time. $TIME$ is a clock time.",
+    "description": "Line at the top of the popup while a fresh install waits for its first claim: the first claim runs tomorrow at this time. $TIME$ is a clock time.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -637,22 +614,14 @@
   },
   "welcomeFirstClaimSoon": {
     "message": "O primeiro resgate começa em instantes",
-    "description": "Status line on the welcome card: the first claim's time has come and it starts any moment."
+    "description": "Line at the top of the popup while a fresh install waits for its first claim: the first claim's time has come and it starts any moment."
   },
   "welcomeFirstClaimRunning": {
     "message": "Primeiro resgate em andamento…",
-    "description": "Status line on the welcome card while a claiming run is going."
+    "description": "Line at the top of the popup while a fresh install waits for its first claim while a claiming run is going."
   },
   "welcomeAutoClaimOff": {
     "message": "O resgate automático está desativado: toque em Resgatar agora para resgatar.",
-    "description": "Status line on the welcome card when the Auto-claim switch is off. Names the Claim now button."
-  },
-  "welcomeGotIt": {
-    "message": "Entendi",
-    "description": "Button on the welcome card that dismisses it."
-  },
-  "welcomeHowItWorks": {
-    "message": "Como funciona",
-    "description": "Link on the welcome card to the setup page on the website. Shares a row with the buttons: keep it short."
+    "description": "Line at the top of the popup while a fresh install waits for its first claim when the Auto-claim switch is off. Names the Claim now button."
   }
 }

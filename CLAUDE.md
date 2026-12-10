@@ -63,7 +63,7 @@ a warning annotation. When a store's markup or API changes, update the canary al
   store's own page (GOG's lives in `gog.content.ts`); anything that doesn't confirm lands in
   the popup's pending-redemptions list
 - `popup/` — React popup UI (`App.tsx`, `main.tsx`)
-- `components/` — React components (Settings, GamesList, GameCard, FrequencySelect, `WelcomeCard`, …).
+- `components/` — React components (Settings, GamesList, GameCard, FrequencySelect, `FirstClaimNote`, …).
   `Icon.tsx` holds the SVG icons (warning / heart / close, in the text colour): no emoji or glyph
   icons in components. `GamesList` shows "Coming next" (upcoming games) as its own section under the
   current ones; the `showFutureGames` setting shows or hides it (it is no filter chip any more), and a
@@ -104,26 +104,23 @@ a warning annotation. When a store's markup or API changes, update the canary al
   `StoreChangedError` where a response has an unexpected shape, never fail silently; Epic's
   "captcha" dialog offers "Try again", the background's forced Epic-only `retryEpicClaim`; so does
   "unfinished", a claim tab that did not get to the end: `popupText.ts`'s `canRetryClaim` covers
-  captcha, action and unfinished, and the dialog adds a "Keeps happening? Report it" line under
-  the buttons; other warnings lead with "Report a problem"),
+  captcha, action and unfinished; other warnings' dialogs only close),
   `scheduling.ts` (also the first-claim wait: a fresh install claims nothing for
   `FIRST_CLAIM_DELAY_MINUTES` (30), so the user can sign in to the stores first. `handleInstall` stores
-  `firstClaimAt`, sets `welcomePending` and creates the one-shot `FIRST_CLAIM_ALARM`; `checkAndClaimIfDue`
+  `firstClaimAt` and creates the one-shot `FIRST_CLAIM_ALARM`; `checkAndClaimIfDue`
   returns while `isFirstClaimWaiting` (no `lastOpened`, `firstClaimAt` in the future; a corrupt value
   never blocks). `handleFirstClaimAlarm` retries in 5 minutes while a run is going. Otherwise it clears
   `firstClaimAt` and runs `checkIfActiveAndDue`, so with Auto-claim off it ends the wait and claims
   nothing until the switch goes on. `initializeAlarms` re-creates a lost alarm while `lastOpened` is
   unset and `firstClaimAt` is a valid date: at that time, or a minute from now when it has passed
   (Firefox keeps no alarms). Any run that reached a store, "Claim now" included, ends the wait through
-  `endFirstClaimWait`: it clears `firstClaimAt`, `welcomePending` and the alarm, and stamps `lastOpened`
-  only if unset. It does nothing unless a wait is on (`firstClaimAt` set, or `welcomePending` still
-  true after the alarm cleared `firstClaimAt`), so existing users' runs change nothing. Install only
+  `endFirstClaimWait`: it clears `firstClaimAt` and the alarm, and stamps `lastOpened`
+  only if unset. It does nothing unless a wait is on (`firstClaimAt` set), so existing users' runs
+  change nothing. Install only
   lists Epic's games, extras included (`listGamesAfterInstall`, never claims): Steam claims whatever
   is not already in its stored list, so listing it early would make the first claim skip it),
-  `welcome.ts` (`WELCOME_URL`, the website's setup page with `?welcome=1` that install opens in a tab, and only that tab carries the flag; `SETUP_URL`, the same section without it, for the popup card's "How it works" link; `welcomePending`,
-  which the popup's `WelcomeCard` — chosen before every other prompt by `sponsorPrompt.ts`'s
-  `choosePrompt` — shows until answered or the first run; `popupText.ts`'s `firstClaimLabel` words when
-  the first claim runs),
+  `popupText.ts`'s `firstClaimLabel` words when the first claim runs; the popup's `FirstClaimNote` shows it as one
+  non-dismissable line, with no link, while `firstClaimAt` is set ("auto-claim is off" when the switch is off, "running" during a run),
   `recheckLogins` (a background message the popup sends on opening, in `background.ts`: sign-in only,
   for GOG, IndieGala and Prime Gaming that are effective and not yet known signed in, since their store
   pages have no content script that sees a session on every page. It records only `true`, because a
@@ -133,8 +130,7 @@ a warning annotation. When a store's markup or API changes, update the canary al
   per 2 minutes (`loginRecheckAt`) and skipped during a run). A store's "Log in" link only opens its
   sign-in page, never starts a claim; `popupText.ts`'s `loginDisplay` has an `unchecked` state (no
   answer yet, worded without alarm) apart from `signedOut`,
-  `uninstallPage.ts` + `lifecycleUrls.ts` (`setUninstallPage` sets the uninstall address on install, update and browser start, since Firefox forgets it on restart: `svitspindler.com/uninstall?extension=Free+Game+Claimer&v=…&browser=…&lang=…&installed=…`. `installedOn` (UTC date) is saved at install in `storage.local`; an updating user has none, so `installed` is left out. The Firefox build sends only `extension`, `v` and `browser` (Mozilla's technical-data consent rule). A refused address is logged, never thrown; its `lang` is the browser's UI language, which the uninstall stats read),
-  `siteLanguage.ts` (`withSiteLanguage`: every other svitspindler.com link the extension opens (welcome tab, How it works, What's new, Donate, Contact, the milestone card) gets `lang=<catalog>`, the popup's catalog as BCP 47 (`zh-CN`, `es-419`), so the website opens in the popup's language. Applied where the link is used, not in the constants, since it reads `browser.i18n`. Left out on Firefox (the same consent rule) and for the English catalog, which is the fallback for untranslated languages: the website then reads the browser's language. Existing parameters stay first, a `#section` stays last),
+  `siteLanguage.ts` (`withSiteLanguage`: every svitspindler.com link the extension opens (What's new, Donate, Contact, the milestone card) gets `lang=<catalog>`, the popup's catalog as BCP 47 (`zh-CN`, `es-419`), so the website opens in the popup's language. Applied where the link is used, not in the constants, since it reads `browser.i18n`. Left out on Firefox (the same consent rule) and for the English catalog, which is the fallback for untranslated languages: the website then reads the browser's language. Existing parameters stay first, a `#section` stays last),
   `captchaNotice.ts` (while a captcha waits, epic.content.ts shows a banner at the page's top edge
   and marks the tab title; both go when the captcha does or the script gives up),
   `epicPageState.ts` (what an Epic claim tab shows: "Get", "In Library", a signed-out store (the
@@ -163,14 +159,7 @@ a warning annotation. When a store's markup or API changes, update the canary al
   (every claim tab closes itself at the end, an unsolved captcha after its 10-minute wait too, whose
   "captcha" warning then offers "Try again"; a game whose tab is open never gets a second one, on
   any run). "Claim now" and "Try again" are ignored while a run is going (`isRunInProgress`),
-  `problemReport.ts` (a warning's dialog and the footer open `.github/ISSUE_TEMPLATE/problem-report.yml`
-  with diagnostics: on Chrome prefilled through its address, on Firefox copied to the clipboard with only a
-  paste note in the address, because the Firefox manifest declares `data_collection_permissions: none` —
-  version, browser, schedule (last run, next alarm), granted site access,
-  each store's switch/login/last error with a claim tab's note, this week's games (claimed / tried /
-  not tried), the schedule line also saying `first claim at` and `first claim alarm` while the wait
-  lasts (`describeSchedule`), then `activityLog.ts`'s recent entries as far as GitHub's URL limit
-  allows; no account names or codes; keep its field ids in sync), `activityLog.ts` (last 30 entries, background-only:
+  `activityLog.ts` (last 30 entries, background-only:
   each run's per-store outcome, claim tabs that got no answer and where they were, each claim tab's
   outcome, Epic claims skipped, installs/updates and browser starts; page addresses without their
   query; `logError` adds background errors nothing else records — uncaught ones, unhandled

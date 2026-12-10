@@ -61,8 +61,8 @@ describe('withSiteLanguage', () => {
   it('puts the language before the section anchor', () => {
     useCatalogLocale('zh_CN');
 
-    expect(withSiteLanguage('https://svitspindler.com/free-game-claimer?welcome=1#setup', false)).toBe(
-      'https://svitspindler.com/free-game-claimer?welcome=1&lang=zh-CN#setup',
+    expect(withSiteLanguage('https://svitspindler.com/free-game-claimer?ref=popup#setup', false)).toBe(
+      'https://svitspindler.com/free-game-claimer?ref=popup&lang=zh-CN#setup',
     );
     expect(withSiteLanguage('https://svitspindler.com/free-game-claimer#whats-new', false)).toBe(
       'https://svitspindler.com/free-game-claimer?lang=zh-CN#whats-new',

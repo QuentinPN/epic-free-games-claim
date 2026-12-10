@@ -45,8 +45,8 @@ export function parseHealthDetailKey(value: unknown): HealthDetailKey | undefine
     return HEALTH_DETAIL_KEYS.find((key) => key === value);
 }
 
-// A claim tab's note on what its page showed (see describeEpicPage), kept for
-// problem reports: one line, and short, since a report URL has a limit.
+// A claim tab's note on what its page showed (see describeEpicPage): one line,
+// and short.
 export const MAX_HEALTH_NOTE_LENGTH = 400;
 
 // Checked where a claim tab's message comes in; anything but text is dropped.
@@ -66,7 +66,7 @@ export interface HealthError {
 }
 
 // A diagnostic, or an explanation the popup translates (with an optional
-// note for problem reports).
+// note on what the page showed).
 export type HealthDetail = string | { key: HealthDetailKey; note?: string };
 
 // Both kept, so a later success clears the warning by being newer, without

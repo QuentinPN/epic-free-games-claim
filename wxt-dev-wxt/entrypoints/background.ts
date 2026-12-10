@@ -135,10 +135,6 @@ import {logActivity, logError, pageAddress} from "@/entrypoints/utils/activityLo
 import {scrubText} from "@/entrypoints/utils/diagnosticText.ts";
 import {t} from "@/entrypoints/utils/i18n.ts";
 import {markWhatsNewSeen} from "@/entrypoints/utils/whatsNew.ts";
-import {WELCOME_PENDING_KEY, WELCOME_URL} from "@/entrypoints/utils/welcome.ts";
-import {withSiteLanguage} from "@/entrypoints/utils/siteLanguage.ts";
-import {INSTALLED_ON_KEY, setUninstallPage} from "@/entrypoints/utils/uninstallPage.ts";
-import {todayUtc} from "@/entrypoints/utils/lifecycleUrls.ts";
 
 // One-off: a run where no store could be reached (offline, e.g. right after
 // browser start) is tried again this soon instead of at the next due check.
@@ -229,8 +225,8 @@ export const background = {
   },
 
   // An error nothing catches (a listener's, a start-up step's) goes to the
-  // activity log, so a problem report shows it. A service worker and a
-  // background page both fire these on their global scope.
+  // activity log. A service worker and a background page both fire these on
+  // their global scope.
   watchErrors() {
     const scope = globalThis as Partial<Pick<EventTarget, "addEventListener">>;
     scope.addEventListener?.("error", (event) => {
@@ -444,18 +440,15 @@ export const background = {
   },
 
   // Any run that reached a store ("Claim now", "Try again", scheduled) ends
-  // the wait after install: the welcome page stops waiting for it and the
+  // the wait after install: the popup stops showing when it runs and the
   // alarm goes. lastOpened is stamped only if unset so a run never moves it.
-  // Only while a wait is on (firstClaimAt set, or welcomePending still true
-  // after the alarm cleared firstClaimAt): any other run belongs to an
+  // Only while a wait is on (firstClaimAt set): any other run belongs to an
   // existing user and changes nothing.
   // Never throws: a failed write must not break the run's bookkeeping.
   async endFirstClaimWait() {
     try {
-      const { firstClaimAt, welcomePending } = await getStorageItems([FIRST_CLAIM_AT_KEY, WELCOME_PENDING_KEY]);
-      if (firstClaimAt == null && welcomePending !== true) return;
+      if ((await getStorageItem(FIRST_CLAIM_AT_KEY)) == null) return;
       await setStorageItem(FIRST_CLAIM_AT_KEY, null);
-      await setStorageItem(WELCOME_PENDING_KEY, false);
       await browser.alarms.clear(FIRST_CLAIM_ALARM);
       if (!(await getStorageItem("lastOpened"))) {
         await setStorageItem("lastOpened", new Date().toISOString());
@@ -906,24 +899,20 @@ export const background = {
 
   async handleStartup() {
     void logActivity("browser started");
-    // Firefox forgets the uninstall address when it restarts. Never rejects.
-    await setUninstallPage();
     return this.checkIfActiveAndDue();
   },
 
-  // A fresh install claims nothing: the user first logs in to the stores (the
-  // website's setup page opens for that), the games are only listed, and the
-  // first automatic claim is a one-shot alarm 30 minutes later, kept in
-  // storage too so a browser restart can re-create it (initializeAlarms). An
-  // update badges and sets the uninstall address again, and leaves the popup's "What's new" unseen; a fresh
-  // install has nothing to compare with, so it starts with this release's
-  // notes seen.
+  // A fresh install claims nothing: the user first logs in to the stores, the
+  // games are only listed, and the first automatic claim is a one-shot alarm
+  // 30 minutes later, kept in storage too so a browser restart can re-create
+  // it (initializeAlarms). An update badges and leaves the popup's "What's
+  // new" unseen; a fresh install has nothing to compare with, so it starts
+  // with this release's notes seen.
   async handleInstall(r: Browser.runtime.InstalledDetails) {
     if (r.reason === "update") {
       void setActionBadgeBackgroundColor("#50ca26");
       void this.setBadgeText(t("badgeUpdated"));
       await logActivity(`updated from ${r.previousVersion ?? "?"} to ${extensionVersion()}`);
-      await setUninstallPage();
     } else if (r.reason === "install") {
       // Before the listing, which can run for minutes with the popup opened
       // meanwhile. A failed write only shows the card once; it can't stop the setup.
@@ -933,22 +922,8 @@ export const background = {
       });
       const firstClaimAt = firstClaimTime(new Date());
       await setStorageItem(FIRST_CLAIM_AT_KEY, firstClaimAt);
-      await setStorageItem(WELCOME_PENDING_KEY, true);
       await browser.alarms.create(FIRST_CLAIM_ALARM, { when: Date.parse(firstClaimAt) });
       await logActivity(`installed ${extensionVersion()}; first claim ${firstClaimAt}`);
-      // Before the welcome tab. The install date is what the uninstall address reports
-      // as "kept for"; a failed write only leaves `installed` out of the address.
-      try {
-        await setStorageItem(INSTALLED_ON_KEY, todayUtc(new Date()));
-      } catch (e) {
-        await logError("saveInstalledOn", e);
-      }
-      await setUninstallPage();
-      try {
-        await browser.tabs.create({ url: withSiteLanguage(WELCOME_URL), active: true });
-      } catch (e) {
-        await logError("openWelcomePage", e);
-      }
       await this.listGamesAfterInstall();
     }
   },

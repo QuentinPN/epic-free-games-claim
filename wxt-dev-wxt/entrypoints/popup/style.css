@@ -594,12 +594,6 @@ button.health-status:hover {
   user-select: text;
 }
 
-.health-dialog__report {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
 .health-dialog__actions {
   display: flex;
   flex-wrap: wrap;
@@ -680,8 +674,9 @@ button.health-status:hover {
   border-color: var(--brand-line);
 }
 
-/* A status line under a card's text. */
-.welcome-status {
+/* The line shown while a fresh install waits for its first claim. */
+.first-claim-note {
+  margin: 10px 12px 0;
   font-size: 12px;
   color: var(--muted);
 }
@@ -937,17 +932,6 @@ button.health-status:hover {
 }
 
 .app-footer a:hover {
-  color: var(--text);
-  text-decoration: underline;
-}
-
-.app-footer .link-button {
-  color: var(--faint);
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.app-footer .link-button:hover {
   color: var(--text);
   text-decoration: underline;
 }

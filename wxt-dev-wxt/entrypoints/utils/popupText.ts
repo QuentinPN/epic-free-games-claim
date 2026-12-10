@@ -115,7 +115,7 @@ export function pendingReasonText(entry: PendingRedemption): string | undefined 
 }
 
 /**
- * The welcome card's status line: when the first claim runs ("at 10:30" today,
+ * The first-claim line: when the first claim runs ("at 10:30" today,
  * "tomorrow at 10:30" otherwise), or "in a moment" once that time has passed.
  * Null when there is no usable time (already cleared, or never stored).
  */

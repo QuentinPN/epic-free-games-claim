@@ -59,7 +59,7 @@ export function shouldCheckPrimeGamingToday(lastCheck: string | null, now: Date)
 }
 
 // The background's alarms: the recurring check, and the one-off retry after
-// a run that found no store reachable. Also read by problem reports.
+// a run that found no store reachable.
 export const ALARM_NAME = "checkFreeGames";
 export const OFFLINE_RETRY_ALARM = "retryAfterOffline";
 

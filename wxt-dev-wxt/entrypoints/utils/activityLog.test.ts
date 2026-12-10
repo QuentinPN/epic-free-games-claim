@@ -4,9 +4,7 @@ import { fakeBrowser } from 'wxt/testing';
 import { getStorageItem, setStorageItem } from '@/entrypoints/hooks/useStorage';
 import {
   ACTIVITY_LOG_KEY,
-  ActivityEntry,
   ERROR_REPEAT_MS,
-  formatActivity,
   logActivity,
   logError,
   MAX_ACTIVITY_ENTRIES,
@@ -61,27 +59,6 @@ describe('logActivity', () => {
     await setStorageItem(ACTIVITY_LOG_KEY, 'not a list');
     await logActivity('fresh', at(0));
     expect(await getStorageItem(ACTIVITY_LOG_KEY)).toEqual([{ at: '2026-11-30T12:00:00.000Z', text: 'fresh' }]);
-  });
-});
-
-describe('formatActivity', () => {
-  const entries: ActivityEntry[] = [
-    { at: '2026-11-30T12:00:00.000Z', text: 'first' },
-    { at: '2026-11-30T12:01:00.000Z', text: 'second' },
-    { at: '2026-11-30T12:02:00.000Z', text: 'third' },
-  ];
-
-  it('lists the newest first', () => {
-    expect(formatActivity(entries, 1000)).toEqual([
-      '  2026-11-30T12:02:00.000Z third',
-      '  2026-11-30T12:01:00.000Z second',
-      '  2026-11-30T12:00:00.000Z first',
-    ]);
-  });
-
-  it('drops the oldest lines that do not fit', () => {
-    const lines = formatActivity(entries, 70);
-    expect(lines).toEqual(['  2026-11-30T12:02:00.000Z third', '  2026-11-30T12:01:00.000Z second']);
   });
 });
 
