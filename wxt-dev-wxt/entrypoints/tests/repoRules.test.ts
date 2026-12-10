@@ -7,7 +7,7 @@ import config from '@/wxt.config.ts';
 import { withOptionalHostAccess } from '@/entrypoints/utils/optionalAccess.ts';
 import { RUNTIME_CONTENT_SCRIPT_MATCHES, RUNTIME_CONTENT_SCRIPTS } from '@/entrypoints/utils/runtimeContentScripts.ts';
 
-// Repository rules that used to live only as prose in CLAUDE.md, checked here
+// Repository rules, checked here rather than written as agent instructions
 // instead. Each frozen list below changes only on purpose: a new entry is a
 // decision (and, for hosts and permissions, a prompt every user sees).
 
@@ -256,5 +256,14 @@ describe('repository layout', () => {
       .map(projectPath)
       .filter((file) => /\.(test|spec)\.[cm]?[jt]sx?$/.test(file) && !/^entrypoints\/.+\.(test|spec)\.ts$/.test(file));
     expect(stray).toEqual([]);
+  });
+});
+
+describe('type check', () => {
+  // Message keys are typed from WXT's generated files: a new locale key made
+  // `tsc` fail until someone thought to run `wxt prepare` (seen in 5 of 9 eval runs).
+  it('regenerates WXT types before tsc', () => {
+    const pkg = JSON.parse(readFileSync(join(PROJECT_DIR, 'package.json'), 'utf8'));
+    expect(pkg.scripts.compile).toMatch(/^wxt prepare && tsc\b/);
   });
 });
