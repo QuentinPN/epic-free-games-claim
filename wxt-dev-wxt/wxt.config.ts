@@ -23,7 +23,7 @@ const GECKO_SETTINGS: GeckoSettings = {
   // declarativeNetRequestWithHostAccess (the Luna lookup's Origin rewrite)
   // needs Firefox 113.
   strict_min_version: '113.0',
-  // Firefox 140+ shows this at install. "none": FGC needs no data collected
+  // Firefox 140+ shows this at install. "none": the extension needs no data collected
   // for its operation. One thing leaves the browser, and the AMO reviewer
   // notes name it: a Legacy Games email the user typed, which goes only into
   // Legacy Games' own redeem form.

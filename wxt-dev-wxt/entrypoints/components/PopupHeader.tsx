@@ -19,7 +19,7 @@ function PopupHeader({isReady}: PopupHeaderProps) {
         <header className="app-header">
             <img className="app-logo" src="/icon/48.png" alt=""/>
             <div className="app-title">
-                <h1>Free Game Claimer</h1>
+                <h1>Free Games Collector</h1>
                 <p>
                     {isReady && claimedCountLabel(counter)}
                     {isClaiming && <span className="app-claiming"> · {t("headerClaimingStatus")}</span>}

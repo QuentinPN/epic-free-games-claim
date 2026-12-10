@@ -2,8 +2,8 @@ name: Release
 
 # Pushing a tag vX.Y.Z builds the extension and publishes a GitHub release:
 #   - the Firefox build, signed by Mozilla on the unlisted channel (not on the
-#     store), as free-game-claimer-X.Y.Z-firefox.xpi
-#   - the Chrome build as free-game-claimer-X.Y.Z-chrome.zip (Load unpacked)
+#     store), as free-games-collector-X.Y.Z-firefox.xpi
+#   - the Chrome build as free-games-collector-X.Y.Z-chrome.zip (Load unpacked)
 #   - updates.json, the update manifest that installed Firefox copies read
 #     through gecko.update_url (see wxt-dev-wxt/wxt.config.ts)
 # Secrets: AMO_JWT_ISSUER and AMO_JWT_SECRET (addons.mozilla.org API keys).
@@ -67,8 +67,8 @@ jobs:
       - name: Collect the release files and write updates.json
         run: |
           mkdir release-assets
-          xpi="free-game-claimer-${VERSION}-firefox.xpi"
-          zip="free-game-claimer-${VERSION}-chrome.zip"
+          xpi="free-games-collector-${VERSION}-firefox.xpi"
+          zip="free-games-collector-${VERSION}-chrome.zip"
           cp web-ext-artifacts/*.xpi "release-assets/$xpi"
           cp dist/*-chrome.zip "release-assets/$zip"
           XPI_PATH="release-assets/$xpi" \

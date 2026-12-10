@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "Free Game Claimer: juegos gratis Epic, Steam"
+    "message": "Free Games Collector: gratis Epic, Steam"
   },
   "extDescription": {
     "message": "Reclama juegos gratis de Epic Games Store, Steam, GOG, IndieGala y Prime Gaming automáticamente. Solo mantén la sesión iniciada."
   },
   "extActionTitle": {
-    "message": "Free Game Claimer"
+    "message": "Free Games Collector"
   },
   "catalogLocale": {
     "message": "es_419"
@@ -266,10 +266,10 @@
     }
   },
   "captchaNotice": {
-    "message": "Free Game Claimer: resuelve el captcha y el reclamo terminará solo."
+    "message": "Free Games Collector: resuelve el captcha y el reclamo terminará solo."
   },
   "epicActionNotice": {
-    "message": "Free Game Claimer: haz lo que pide esta página y el reclamo terminará solo."
+    "message": "Free Games Collector: haz lo que pide esta página y el reclamo terminará solo."
   },
   "captchaTabTitle": {
     "message": "Captcha"
@@ -493,7 +493,7 @@
     "message": "Abrir en Amazon"
   },
   "reviewPromptTitle": {
-    "message": "¿Te gusta Free Game Claimer?"
+    "message": "¿Te gusta Free Games Collector?"
   },
   "reviewPromptBody_one": {
     "message": "Ya reclamó $COUNT$ juego por ti. Una valoración rápida ayuda a otros jugadores a encontrarlo.",

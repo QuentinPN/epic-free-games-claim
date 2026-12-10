@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## What this is
 
-A cross-browser (Chrome + Firefox) **WebExtension** that automatically claims free
+**Free Games Collector** is a cross-browser (Chrome + Firefox) **WebExtension** that automatically claims free
 games from Epic Games Store, GOG, IndieGala, and Prime Gaming, and surfaces free Steam
 games. Built with **WXT** (Web Extension Toolkit), **React 19**, and **TypeScript**.
 
