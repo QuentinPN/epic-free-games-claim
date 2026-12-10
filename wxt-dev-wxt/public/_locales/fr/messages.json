@@ -615,9 +615,6 @@
   "claimsCodesToRedeem": {
     "message": "Codes à utiliser"
   },
-  "claimsEmpty": {
-    "message": "Rien de récupéré ni de manqué sur cette période."
-  },
   "claimsCodePending": {
     "message": "Code à utiliser"
   },
@@ -632,6 +629,36 @@
   },
   "claimsRedeemCopiesCode": {
     "message": "Utiliser copie le code : collez-le sur la page."
+  },
+  "claimsStatusClaimed": {
+    "message": "Récupéré automatiquement"
+  },
+  "claimsStatusNotClaimed": {
+    "message": "Non récupéré"
+  },
+  "claimsToday": {
+    "message": "Aujourd’hui"
+  },
+  "claimsYesterday": {
+    "message": "Hier"
+  },
+  "claimsEmptyDaily": {
+    "message": "Rien de récupéré ni de manqué ce jour-là."
+  },
+  "claimsEmptyWeekly": {
+    "message": "Rien de récupéré ni de manqué cette semaine-là."
+  },
+  "claimsEmptyMonthly": {
+    "message": "Rien de récupéré ni de manqué ce mois-là."
+  },
+  "claimsEmptyYearly": {
+    "message": "Rien de récupéré ni de manqué cette année-là."
+  },
+  "claimsFilterEmpty": {
+    "message": "Aucun jeu ne correspond à ces filtres."
+  },
+  "claimsStatusFilterLabel": {
+    "message": "Filtrer par résultat"
   },
   "historyReasonUnconfirmed": {
     "message": "La page de la boutique n’a pas confirmé la récupération"

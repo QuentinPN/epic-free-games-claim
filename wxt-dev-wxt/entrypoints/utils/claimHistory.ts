@@ -1,6 +1,6 @@
 import { browser } from "wxt/browser";
 import { Platforms } from "@/entrypoints/enums/platforms.ts";
-import { FreeGame } from "@/entrypoints/types/freeGame.ts";
+import { FALLBACK_GAME_IMAGE, FreeGame } from "@/entrypoints/types/freeGame.ts";
 import { getStorageItem, setStorageItem } from "@/entrypoints/hooks/useStorage.ts";
 import { epicProductKey } from "@/entrypoints/utils/epicGames.ts";
 import { indieGalaFreebieSlug } from "@/entrypoints/utils/indieGalaGiveaway.ts";
@@ -67,6 +67,10 @@ export interface ClaimHistoryEntry {
     // The store the code is redeemed on.
     redeemPlatform?: RedeemPlatform;
     redeemUrl?: string;
+    // The cover and blurb of the listed game it was recorded from; entries
+    // without them borrow a stored list's (see historyArtwork).
+    imageUrl?: string;
+    description?: string;
 }
 
 // Identifies an entry by its code when it has one, else by store and game:
@@ -82,6 +86,8 @@ export interface ClaimHistoryUpdate {
     code?: string;
     redeemPlatform?: RedeemPlatform;
     redeemUrl?: string;
+    imageUrl?: string;
+    description?: string;
 }
 
 /**
@@ -116,6 +122,25 @@ export function claimHistoryGameId(platform: Platforms, url: string, title?: str
         .replace(/\/details\/?$/, "")
         .replace(/\/+$/, "")
         .replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/)/i, "") || "/";
+}
+
+/**
+ * The listed games the history has as on the account (claimed, or a redeemed
+ * code), marked claimed: the one record every store's claim tab reports to,
+ * so the Free Games list agrees with the Claims tab. Steam's ownership lookup
+ * and IndieGala's claimed slugs never reached the list on their own.
+ */
+export function withHistoryClaimStatus<T extends Pick<FreeGame, "platform" | "link" | "title" | "claimed">>(
+    games: readonly T[],
+    history: readonly ClaimHistoryEntry[],
+): T[] {
+    const had = new Set(history
+        .filter((entry) => hasStat(entry, "claimed"))
+        .map((entry) => `${entry.platform}|${entry.gameId}`));
+    if (had.size === 0) return [...games];
+    return games.map((game) => !game.claimed && had.has(`${game.platform}|${claimHistoryGameId(game.platform, game.link, game.title)}`)
+        ? { ...game, claimed: true }
+        : game);
 }
 
 // A status only moves on toward the game being had, so a late or repeated
@@ -156,6 +181,8 @@ function applyClaimUpdate(entries: readonly ClaimHistoryEntry[], update: ClaimHi
             code: update.code,
             redeemPlatform: update.redeemPlatform,
             redeemUrl: update.redeemUrl,
+            imageUrl: update.imageUrl,
+            description: update.description,
         });
         return [...entries, added];
     }
@@ -169,6 +196,8 @@ function applyClaimUpdate(entries: readonly ClaimHistoryEntry[], update: ClaimHi
         code: update.code || entry.code,
         redeemPlatform: update.redeemPlatform ?? entry.redeemPlatform,
         redeemUrl: update.redeemUrl ?? entry.redeemUrl,
+        imageUrl: entry.imageUrl ?? update.imageUrl,
+        description: entry.description ?? update.description,
     });
     if (COMPARED_FIELDS.every((field) => changed[field] === entry[field])) return entries;
     // Moved to the end, so the list stays in update order for the cap.
@@ -293,9 +322,25 @@ export function claimTabUpdate(platform: Platforms, url: string | undefined, out
         : { platform, url, title, status: "notClaimed", reason: OUTCOME_REASONS[outcome] };
 }
 
+// Enough for the card's two clamped lines; 2000 entries stay small in storage.
+const MAX_STORED_DESCRIPTION = 300;
+
+// A listed game's cover, unless it is the extension's own stand-in icon.
+function gameImage(game: Pick<FreeGame, "img">): string | undefined {
+    return game.img && game.img !== FALLBACK_GAME_IMAGE ? game.img : undefined;
+}
+
 // A listed game the extension didn't get (yet).
 export function notClaimedUpdate(game: FreeGame, reason: HistoryReasonKey): ClaimHistoryUpdate {
-    return { platform: game.platform, url: game.link, title: game.title, status: "notClaimed", reason };
+    return {
+        platform: game.platform,
+        url: game.link,
+        title: game.title,
+        status: "notClaimed",
+        reason,
+        imageUrl: gameImage(game),
+        description: game.description?.slice(0, MAX_STORED_DESCRIPTION),
+    };
 }
 
 // The games a claim was tried for (a claim-attempts record's links) that the
@@ -385,20 +430,83 @@ export function entriesInPeriod(entries: readonly ClaimHistoryEntry[], range: Pe
         .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-export interface ClaimCounts {
-    // Games on the account, redeemed codes included.
-    claimed: number;
-    notClaimed: number;
-    codesToRedeem: number;
+// The Claims tab's three counts, which also filter its list. Claimed counts
+// the games on the account, redeemed codes included.
+const CLAIM_STAT_STATUSES = {
+    claimed: ["claimed", "codeRedeemed"],
+    notClaimed: ["notClaimed"],
+    codesToRedeem: ["codePending"],
+} as const satisfies Record<string, readonly ClaimStatus[]>;
+
+export type ClaimStat = keyof typeof CLAIM_STAT_STATUSES;
+export type ClaimCounts = Record<ClaimStat, number>;
+
+function hasStat(entry: ClaimHistoryEntry, stat: ClaimStat): boolean {
+    return (CLAIM_STAT_STATUSES[stat] as readonly ClaimStatus[]).includes(entry.status);
 }
 
 export function countClaims(entries: readonly ClaimHistoryEntry[]): ClaimCounts {
-    const count = (statuses: readonly ClaimStatus[]) => entries.filter((entry) => statuses.includes(entry.status)).length;
-    return {
-        claimed: count(["claimed", "codeRedeemed"]),
-        notClaimed: count(["notClaimed"]),
-        codesToRedeem: count(["codePending"]),
-    };
+    const count = (stat: ClaimStat) => entries.filter((entry) => hasStat(entry, stat)).length;
+    return { claimed: count("claimed"), notClaimed: count("notClaimed"), codesToRedeem: count("codesToRedeem") };
+}
+
+// The entries a count stands for; all of them without one.
+export function entriesWithStat(entries: readonly ClaimHistoryEntry[], stat: ClaimStat | null): readonly ClaimHistoryEntry[] {
+    return stat ? entries.filter((entry) => hasStat(entry, stat)) : entries;
+}
+
+export interface DaySection {
+    // Local midnight.
+    day: Date;
+    entries: ClaimHistoryEntry[];
+}
+
+// Entries (newest first) split by the local day they last changed, in order;
+// those with no valid date share one section (an Invalid Date).
+export function groupByDay(entries: readonly ClaimHistoryEntry[]): DaySection[] {
+    const sections: DaySection[] = [];
+    for (const entry of entries) {
+        const at = new Date(entry.updatedAt);
+        const day = new Date(at.getFullYear(), at.getMonth(), at.getDate());
+        const last = sections[sections.length - 1];
+        if (last && Object.is(last.day.getTime(), day.getTime())) last.entries.push(entry);
+        else sections.push({ day, entries: [entry] });
+    }
+    return sections;
+}
+
+// ---------- Covers ----------
+
+export interface HistoryArtwork {
+    imageUrl?: string;
+    description?: string;
+}
+
+export type ArtworkIndex = ReadonlyMap<string, HistoryArtwork>;
+
+const artworkKey = (platform: Platforms, id: string) => `${platform}|${id}`;
+const titleKey = (platform: Platforms, title: string) => artworkKey(platform, `title:${title.trim().toLowerCase()}`);
+
+// The stored game lists' covers, by store and game, and by title for a code
+// (kept by its code, which no listed game has).
+export function gameArtworkIndex(games: readonly FreeGame[]): ArtworkIndex {
+    const index = new Map<string, HistoryArtwork>();
+    for (const game of games) {
+        const imageUrl = gameImage(game);
+        if (!imageUrl) continue;
+        const artwork = withoutUnset({ imageUrl, description: game.description });
+        index.set(artworkKey(game.platform, claimHistoryGameId(game.platform, game.link, game.title)), artwork);
+        if (!index.has(titleKey(game.platform, game.title))) index.set(titleKey(game.platform, game.title), artwork);
+    }
+    return index;
+}
+
+// An entry's own cover, else its game's in a stored list; none: a placeholder.
+export function historyArtwork(entry: ClaimHistoryEntry, index: ArtworkIndex): HistoryArtwork {
+    if (entry.imageUrl) return withoutUnset({ imageUrl: entry.imageUrl, description: entry.description });
+    const listed = index.get(artworkKey(entry.platform, entry.gameId))
+        ?? (entry.code ? index.get(titleKey(entry.platform, entry.title)) : undefined);
+    return listed ?? withoutUnset({ description: entry.description });
 }
 
 // ---------- Redeeming a code ----------

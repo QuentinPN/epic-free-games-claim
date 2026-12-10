@@ -5,7 +5,7 @@ import { HealthError, HealthProblem } from "@/entrypoints/utils/health.ts";
 import { Platforms } from "@/entrypoints/enums/platforms.ts";
 import { LoginState } from "@/entrypoints/utils/loginState.ts";
 import { PendingRedemption, RedeemPlatform } from "@/entrypoints/utils/pendingRedemptions.ts";
-import type { HistoryPeriod, PeriodRange } from "@/entrypoints/utils/claimHistory.ts";
+import type { ClaimHistoryEntry, ClaimStatus, HistoryPeriod, PeriodRange } from "@/entrypoints/utils/claimHistory.ts";
 
 // Short copy the popup builds from stored data, kept here so it can be tested.
 
@@ -153,4 +153,45 @@ export function periodLabel(period: HistoryPeriod, range: PeriodRange, locale: s
         case "yearly":
             return range.start.toLocaleDateString(locale, { year: "numeric" });
     }
+}
+
+// A Claims card's meta line: "Epic Games · Dec 8", the day of the claim or
+// of the last attempt.
+export function historyMetaLine(entry: ClaimHistoryEntry, now: Date = new Date(), locale: string = formatLocale()): string {
+    return `${entry.platform} · ${shortDate(new Date(entry.updatedAt), now, locale)}`;
+}
+
+export type HistoryTone = "claimed" | "missed" | "pending" | "redeemed";
+
+const HISTORY_STATUS: Record<ClaimStatus, { tone: HistoryTone; key: MessageKey }> = {
+    claimed: { tone: "claimed", key: "claimsStatusClaimed" },
+    notClaimed: { tone: "missed", key: "claimsStatusNotClaimed" },
+    codePending: { tone: "pending", key: "claimsCodePending" },
+    codeRedeemed: { tone: "redeemed", key: "claimsCodeRedeemed" },
+};
+
+// A Claims card's coloured status line: "Not claimed · Not signed in to the
+// store". A stored reason key a later release dropped (it resolves to "")
+// leaves the status alone.
+export function historyStatus(entry: Pick<ClaimHistoryEntry, "status" | "reason">): { tone: HistoryTone; text: string } {
+    const { tone, key } = HISTORY_STATUS[entry.status];
+    const showsReason = entry.status === "notClaimed" || entry.status === "codePending";
+    const reason = showsReason && entry.reason ? t(entry.reason) : "";
+    return { tone, text: reason ? `${t(key)} · ${reason}` : t(key) };
+}
+
+// A Claims day heading: "Today", "Yesterday", else the date ("Mon, Dec 8"),
+// with its year when it isn't this one.
+export function daySectionLabel(day: Date, now: Date = new Date(), locale: string = formatLocale()): string {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const start = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+    if (start === today.getTime()) return t("claimsToday");
+    if (start === yesterday.getTime()) return t("claimsYesterday");
+    return day.toLocaleDateString(locale, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        ...(day.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}),
+    });
 }

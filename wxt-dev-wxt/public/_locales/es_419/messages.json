@@ -615,9 +615,6 @@
   "claimsCodesToRedeem": {
     "message": "Códigos por canjear"
   },
-  "claimsEmpty": {
-    "message": "Nada reclamado ni perdido en este período."
-  },
   "claimsCodePending": {
     "message": "Código por canjear"
   },
@@ -632,6 +629,36 @@
   },
   "claimsRedeemCopiesCode": {
     "message": "Canjear copia el código: pégalo en la página."
+  },
+  "claimsStatusClaimed": {
+    "message": "Reclamado automáticamente"
+  },
+  "claimsStatusNotClaimed": {
+    "message": "No reclamado"
+  },
+  "claimsToday": {
+    "message": "Hoy"
+  },
+  "claimsYesterday": {
+    "message": "Ayer"
+  },
+  "claimsEmptyDaily": {
+    "message": "Nada reclamado ni perdido ese día."
+  },
+  "claimsEmptyWeekly": {
+    "message": "Nada reclamado ni perdido esa semana."
+  },
+  "claimsEmptyMonthly": {
+    "message": "Nada reclamado ni perdido ese mes."
+  },
+  "claimsEmptyYearly": {
+    "message": "Nada reclamado ni perdido ese año."
+  },
+  "claimsFilterEmpty": {
+    "message": "Ningún juego coincide con estos filtros."
+  },
+  "claimsStatusFilterLabel": {
+    "message": "Filtrar por resultado"
   },
   "historyReasonUnconfirmed": {
     "message": "La página de la tienda no confirmó el reclamo"

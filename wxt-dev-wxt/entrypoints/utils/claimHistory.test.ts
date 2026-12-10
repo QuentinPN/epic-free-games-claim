@@ -2,19 +2,27 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing';
 import { Platforms } from '@/entrypoints/enums/platforms.ts';
+import { FALLBACK_GAME_IMAGE, FreeGame } from '@/entrypoints/types/freeGame.ts';
 import { getStorageItem } from '@/entrypoints/hooks/useStorage.ts';
 import {
     applyClaimUpdates,
     CLAIM_HISTORY_KEY,
     CLAIM_HISTORY_MAX_ENTRIES,
     ClaimHistoryEntry,
+    countClaims,
     ClaimHistoryUpdate,
     endedOfferUpdates,
     entriesInPeriod,
+    entriesWithStat,
+    gameArtworkIndex,
+    groupByDay,
+    historyArtwork,
+    notClaimedUpdate,
     parseClaimHistoryUpdates,
     periodRange,
     recordClaimHistory,
     redeemLink,
+    withHistoryClaimStatus,
 } from './claimHistory.ts';
 
 const EARLIER = new Date('2026-12-01T10:00:00.000Z');
@@ -218,5 +226,131 @@ describe('redeemLink', () => {
         expect(history).toHaveLength(CLAIM_HISTORY_MAX_ENTRIES);
         expect(history.some((entry) => entry.code === 'KEY-1')).toBe(true);
         expect(history.some((entry) => entry.title === 'Game 0')).toBe(false);
+    });
+});
+
+describe('withHistoryClaimStatus', () => {
+    const listed = (platform: Platforms, link: string, title: string): FreeGame => ({ platform, link, title, img: '' });
+
+    // Steam's ownership lookup and IndieGala's claimed slugs never reached the
+    // Free Games list, so games the Claims tab showed as claimed had no mark.
+    it('marks a listed Steam game and IndieGala freebie claimed once the history says so', () => {
+        const history = applyClaimUpdates([], [
+            { platform: Platforms.Steam, url: 'https://store.steampowered.com/app/204450/?snr=1', title: 'Call of Juarez: Gunslinger', status: 'claimed' },
+            { platform: Platforms.IndieGala, url: 'https://freebies.indiegala.com/my-darkest-witch/', title: 'My Darkest Witch', status: 'claimed' },
+        ], LATER);
+        const games = [
+            listed(Platforms.Steam, 'https://store.steampowered.com/app/204450/Call_of_Juarez_Gunslinger/', 'Call of Juarez: Gunslinger'),
+            listed(Platforms.IndieGala, 'https://freebies.indiegala.com/my-darkest-witch', 'My Darkest Witch'),
+        ];
+
+        expect(withHistoryClaimStatus(games, history).map((game) => game.claimed)).toEqual([true, true]);
+    });
+
+    it('leaves a game unmarked when its history entry is not a claim, or is for another store', () => {
+        const history = applyClaimUpdates([], [
+            { platform: Platforms.IndieGala, url: 'https://freebies.indiegala.com/ancient-evil', title: 'Ancient Evil', status: 'notClaimed', reason: 'historyReasonSignedOut' },
+            { platform: Platforms.Epic, url: 'https://store.steampowered.com/app/1/', title: 'Other', status: 'claimed' },
+        ], LATER);
+        const games = [
+            listed(Platforms.IndieGala, 'https://freebies.indiegala.com/ancient-evil', 'Ancient Evil'),
+            listed(Platforms.Steam, 'https://store.steampowered.com/app/1/', 'Other'),
+        ];
+
+        expect(withHistoryClaimStatus(games, history).map((game) => game.claimed)).toEqual([undefined, undefined]);
+    });
+});
+
+function entry(overrides: Partial<ClaimHistoryEntry>): ClaimHistoryEntry {
+    return {
+        platform: Platforms.Epic, gameId: 'p/game', title: 'Game', url: 'https://store.epicgames.com/p/game',
+        status: 'claimed', firstSeenAt: EARLIER.toISOString(), updatedAt: EARLIER.toISOString(), ...overrides,
+    };
+}
+
+describe('notClaimedUpdate', () => {
+    it("records a listed game's cover, but not the extension's stand-in icon", () => {
+        const listedGame = (img: string): FreeGame => ({ platform: Platforms.Epic, link: EPIC_GAME, title: 'Some Game', img });
+
+        expect(notClaimedUpdate(listedGame('https://cdn/cover.jpg'), 'historyReasonUnconfirmed').imageUrl).toBe('https://cdn/cover.jpg');
+        expect(notClaimedUpdate(listedGame(FALLBACK_GAME_IMAGE), 'historyReasonUnconfirmed').imageUrl).toBeUndefined();
+    });
+});
+
+describe('historyArtwork', () => {
+    const epicListed: FreeGame = { platform: Platforms.Epic, link: 'https://store.epicgames.com/en-US/p/game', title: 'Game', img: 'https://cdn/game.jpg', description: 'Blurb' };
+
+    it("borrows the cover of the stored list's game with the same store and id, whatever its address's language", () => {
+        expect(historyArtwork(entry({}), gameArtworkIndex([epicListed]))).toEqual({ imageUrl: 'https://cdn/game.jpg', description: 'Blurb' });
+    });
+
+    it('keeps the cover recorded with the entry over a listed one', () => {
+        expect(historyArtwork(entry({ imageUrl: 'https://cdn/own.jpg' }), gameArtworkIndex([epicListed])).imageUrl).toBe('https://cdn/own.jpg');
+    });
+
+    it("never takes another store's game with the same id", () => {
+        expect(historyArtwork(entry({ platform: Platforms.GOG }), gameArtworkIndex([epicListed])).imageUrl).toBeUndefined();
+    });
+
+    it('finds a code, kept by its code, by its offer\'s title', () => {
+        const offer: FreeGame = { platform: Platforms.PrimeGaming, link: 'https://luna.amazon.com/claims/x/dp/amzn1.x', title: 'WarBreeds', img: 'https://cdn/wb.jpg' };
+        const code = entry({ platform: Platforms.PrimeGaming, gameId: 'code:AAAA', code: 'AAAA', title: 'WarBreeds', status: 'codePending' });
+
+        expect(historyArtwork(code, gameArtworkIndex([offer])).imageUrl).toBe('https://cdn/wb.jpg');
+    });
+
+    it("doesn't borrow another game's cover by title for an entry without a code", () => {
+        const other: FreeGame = { ...epicListed, link: 'https://store.epicgames.com/en-US/p/other' };
+
+        expect(historyArtwork(entry({ gameId: 'p/unlisted' }), gameArtworkIndex([other])).imageUrl).toBeUndefined();
+    });
+
+    it("leaves a game listed with only the stand-in icon to the placeholder", () => {
+        expect(historyArtwork(entry({}), gameArtworkIndex([{ ...epicListed, img: FALLBACK_GAME_IMAGE }])).imageUrl).toBeUndefined();
+    });
+});
+
+describe('groupByDay', () => {
+    it('splits newest-first entries at local midnight, a new year included', () => {
+        const at = (date: Date, title: string) => entry({ title, updatedAt: date.toISOString() });
+        const entries = [
+            at(new Date(2027, 0, 1, 0, 0, 0), 'new year'),
+            at(new Date(2026, 11, 31, 23, 59, 59), 'eve late'),
+            at(new Date(2026, 11, 31, 8, 0, 0), 'eve early'),
+            at(new Date(2026, 11, 30, 12, 0, 0), 'before'),
+        ];
+
+        expect(groupByDay(entries).map(({ day, entries: games }) => [day, games.map((game) => game.title)])).toEqual([
+            [new Date(2027, 0, 1), ['new year']],
+            [new Date(2026, 11, 31), ['eve late', 'eve early']],
+            [new Date(2026, 11, 30), ['before']],
+        ]);
+    });
+
+    it('groups entries with an invalid date in one section', () => {
+        const entries = [entry({ title: 'a', updatedAt: 'nope' }), entry({ title: 'b', updatedAt: '' })];
+
+        expect(groupByDay(entries).map((section) => section.entries.length)).toEqual([2]);
+    });
+});
+
+describe('entriesWithStat', () => {
+    const entries = [
+        entry({ gameId: 'a', status: 'claimed' }),
+        entry({ gameId: 'b', status: 'codeRedeemed' }),
+        entry({ gameId: 'c', status: 'notClaimed' }),
+        entry({ gameId: 'd', status: 'codePending' }),
+    ];
+
+    it('shows, for each count, exactly the entries it counts', () => {
+        const counts = countClaims(entries);
+        for (const stat of ['claimed', 'notClaimed', 'codesToRedeem'] as const) {
+            expect(entriesWithStat(entries, stat)).toHaveLength(counts[stat]);
+        }
+        expect(entriesWithStat(entries, 'claimed').map((e) => e.gameId)).toEqual(['a', 'b']);
+    });
+
+    it('shows everything without a count chosen', () => {
+        expect(entriesWithStat(entries, null)).toEqual(entries);
     });
 });

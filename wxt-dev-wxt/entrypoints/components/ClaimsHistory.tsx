@@ -1,22 +1,31 @@
-import {useState} from "react";
+import {useMemo, useState} from "react";
 import {useStorage, useStorageValue} from "@/entrypoints/hooks/useStorage.ts";
 import {useCopyCode} from "@/entrypoints/hooks/useCopyCode.ts";
+import {useGameLists} from "@/entrypoints/hooks/useGameLists.ts";
 import {Platforms} from "@/entrypoints/enums/platforms.ts";
 import {
+    ArtworkIndex,
     CLAIM_HISTORY_KEY,
     ClaimHistoryEntry,
+    ClaimStat,
     countClaims,
     entriesInPeriod,
+    entriesWithStat,
+    gameArtworkIndex,
+    groupByDay,
     HISTORY_PERIODS,
     HistoryPeriod,
+    historyArtwork,
     noteClaimHistory,
     periodRange,
     redeemLink,
 } from "@/entrypoints/utils/claimHistory.ts";
 import {removePendingRedemption} from "@/entrypoints/utils/pendingRedemptions.ts";
-import {codelessText, periodLabel} from "@/entrypoints/utils/popupText.ts";
-import {formatLocale, MessageKey, t} from "@/entrypoints/utils/i18n.ts";
+import {codelessText, daySectionLabel, historyMetaLine, historyStatus, periodLabel} from "@/entrypoints/utils/popupText.ts";
+import {MessageKey, t} from "@/entrypoints/utils/i18n.ts";
 import Icon from "@/entrypoints/components/Icon.tsx";
+import PlatformFilter, {ALL_PLATFORMS} from "@/entrypoints/components/PlatformFilter.tsx";
+import {GameCardFrame} from "@/entrypoints/components/GameCard.tsx";
 
 const PERIOD_LABELS: Record<HistoryPeriod, MessageKey> = {
     daily: "claimsPeriodDaily",
@@ -25,20 +34,42 @@ const PERIOD_LABELS: Record<HistoryPeriod, MessageKey> = {
     yearly: "claimsPeriodYearly",
 };
 
-// The Free Games tab's order.
-const STORE_ORDER: Platforms[] = [Platforms.Epic, Platforms.PrimeGaming, Platforms.Steam, Platforms.GOG, Platforms.IndieGala];
+const EMPTY_PERIOD: Record<HistoryPeriod, MessageKey> = {
+    daily: "claimsEmptyDaily",
+    weekly: "claimsEmptyWeekly",
+    monthly: "claimsEmptyMonthly",
+    yearly: "claimsEmptyYearly",
+};
+
+// The counts, coloured like the status lines they filter to.
+const STATS: { stat: ClaimStat; label: MessageKey; tone: string }[] = [
+    {stat: "claimed", label: "claimsClaimed", tone: "claimed"},
+    {stat: "notClaimed", label: "claimsNotClaimed", tone: "missed"},
+    {stat: "codesToRedeem", label: "claimsCodesToRedeem", tone: "pending"},
+];
 
 function ClaimsHistory() {
     // Read-only and live: only the background writes the history.
     const history = useStorageValue<ClaimHistoryEntry[]>(CLAIM_HISTORY_KEY) ?? [];
     const [period, setPeriod] = useStorage<HistoryPeriod>("claimsPeriod", "weekly");
+    const [platforms, setPlatforms] = useStorage<Platforms[]>("claimsPlatforms", ALL_PLATFORMS);
+    // One count's games only; null: all of them.
+    const [stat, setStat] = useState<ClaimStat | null>(null);
     // 0 is the current period, -1 the one before; never ahead of now.
     const [offset, setOffset] = useState(0);
-    const range = periodRange(period, new Date(), offset);
-    const entries = entriesInPeriod(history, range);
-    const counts = countClaims(entries);
-    const had = entries.filter((entry) => entry.status !== "notClaimed");
-    const missed = entries.filter((entry) => entry.status === "notClaimed");
+    const lists = useGameLists();
+    const artwork = useMemo(
+        () => gameArtworkIndex([...lists.epic, ...lists.primeGaming, ...lists.steam, ...lists.gog, ...lists.indieGala, ...lists.future]),
+        [lists.epic, lists.primeGaming, lists.steam, lists.gog, lists.indieGala, lists.future],
+    );
+
+    const now = new Date();
+    const range = periodRange(period, now, offset);
+    const inPeriod = entriesInPeriod(history, range).filter((entry) => platforms.includes(entry.platform));
+    const counts = countClaims(inPeriod);
+    const shown = entriesWithStat(inPeriod, stat);
+    // A day needs no day heading.
+    const sections = period === "daily" ? [{day: range.start, entries: [...shown]}] : groupByDay(shown);
 
     function choosePeriod(next: HistoryPeriod) {
         setPeriod(next);
@@ -47,6 +78,9 @@ function ClaimsHistory() {
 
     return (
         <div className="tab-content">
+            <div className="filter-bar">
+                <PlatformFilter visiblePlatforms={platforms} onChange={setPlatforms}/>
+            </div>
             <div className="filter-bar" role="group" aria-label={t("claimsPeriodLabel")}>
                 {HISTORY_PERIODS.map((option) => (
                     <button key={option} type="button" className={`chip${option === period ? " active" : ""}`}
@@ -66,45 +100,28 @@ function ClaimsHistory() {
                     <Icon name="chevronRight"/>
                 </button>
             </div>
-            <dl className="claims-stats">
-                <div><dt>{t("claimsClaimed")}</dt><dd>{counts.claimed}</dd></div>
-                <div><dt>{t("claimsNotClaimed")}</dt><dd>{counts.notClaimed}</dd></div>
-                <div><dt>{t("claimsCodesToRedeem")}</dt><dd>{counts.codesToRedeem}</dd></div>
-            </dl>
-            {entries.length === 0 && <p className="empty-state">{t("claimsEmpty")}</p>}
-            {had.length > 0 && <ClaimList heading={t("claimsClaimed")} entries={had}/>}
-            {missed.length > 0 && <ClaimList heading={t("claimsNotClaimed")} entries={missed}/>}
+            <div className="claims-stats" role="group" aria-label={t("claimsStatusFilterLabel")}>
+                {STATS.map(({stat: option, label, tone}) => (
+                    <button key={option} type="button" className={`chip stat-pill ${tone}${option === stat ? " active" : ""}`}
+                            aria-pressed={option === stat} onClick={() => setStat(option === stat ? null : option)}>
+                        <span className="stat-count">{counts[option]}</span> {t(label)}
+                    </button>
+                ))}
+            </div>
+            {inPeriod.length === 0 && <p className="empty-state">{t(EMPTY_PERIOD[period])}</p>}
+            {inPeriod.length > 0 && shown.length === 0 && <p className="empty-state">{t("claimsFilterEmpty")}</p>}
+            {shown.length > 0 && sections.map(({day, entries}) => (
+                <section className="claims-day" key={day.getTime()}>
+                    {period !== "daily" && <h2 className="section-heading">{daySectionLabel(day, now)}</h2>}
+                    <div className="game-list">
+                        {entries.map((entry) => (
+                            <ClaimCard entry={entry} artwork={artwork} key={`${entry.platform}|${entry.gameId}`}/>
+                        ))}
+                    </div>
+                </section>
+            ))}
         </div>
     );
-}
-
-function ClaimList({heading, entries}: { heading: string; entries: ClaimHistoryEntry[] }) {
-    const stores = STORE_ORDER.filter((platform) => entries.some((entry) => entry.platform === platform));
-    return (
-        <section className="claims-section">
-            <h2 className="section-heading">{heading}</h2>
-            {stores.map((platform) => (
-                <div className="claims-store" key={platform}>
-                    <h3 className="claims-store-name">{platform}</h3>
-                    {entries.filter((entry) => entry.platform === platform).map((entry) => (
-                        <ClaimRow entry={entry} key={`${entry.platform}|${entry.gameId}`}/>
-                    ))}
-                </div>
-            ))}
-        </section>
-    );
-}
-
-const CODE_STATUS_TEXT: Partial<Record<ClaimHistoryEntry["status"], MessageKey>> = {
-    codePending: "claimsCodePending",
-    codeRedeemed: "claimsCodeRedeemed",
-};
-
-// "Dec 8 · Code to redeem · Steam's region lock", the parts that apply.
-function metaLine(entry: ClaimHistoryEntry): string {
-    const date = new Date(entry.updatedAt).toLocaleDateString(formatLocale(), {month: "short", day: "numeric"});
-    const codeStatus = CODE_STATUS_TEXT[entry.status];
-    return [date, codeStatus && t(codeStatus), entry.reason && t(entry.reason)].filter(Boolean).join(" · ");
 }
 
 // The redeem page confirms a code itself (GOG's, Microsoft's, Steam's): this
@@ -118,38 +135,47 @@ function markRedeemed(entry: ClaimHistoryEntry) {
     }
 }
 
-function ClaimRow({entry}: { entry: ClaimHistoryEntry }) {
+function ClaimCard({entry, artwork}: { entry: ClaimHistoryEntry; artwork: ArtworkIndex }) {
+    const {imageUrl, description} = historyArtwork(entry, artwork);
+    const status = historyStatus(entry);
+
+    return (
+        <GameCardFrame className="claim-card" imageUrl={imageUrl} platform={entry.platform}
+                       title={<a href={entry.url} target="_blank" rel="noopener noreferrer">{entry.title}</a>}
+                       meta={historyMetaLine(entry)}
+                       status={<p className={`game-status ${status.tone}`}>{status.text}</p>}
+                       description={description}>
+            {entry.status === "codeRedeemed" && entry.code && <code className="code-pill redeemed">{entry.code}</code>}
+            {entry.status === "codePending" && <CodeActions entry={entry}/>}
+        </GameCardFrame>
+    );
+}
+
+function CodeActions({entry}: { entry: ClaimHistoryEntry }) {
     const {copiedCode, copy} = useCopyCode();
-    const isCode = entry.status in CODE_STATUS_TEXT;
-    const link = entry.status === "codePending" ? redeemLink(entry) : null;
+    const link = redeemLink(entry);
     const codeless = codelessText(entry.redeemPlatform);
 
     return (
-        <div className="claim-row">
-            <p className="claim-title">
-                <a href={entry.url} target="_blank" rel="noopener noreferrer">{entry.title}</a>
-            </p>
-            <p className="game-meta">{metaLine(entry)}</p>
-            {isCode && entry.code && <code className="pending-redemption-code">{entry.code}</code>}
-            {entry.status === "codePending" && !entry.code && <p className="hint">{codeless.hint}</p>}
+        <>
+            {!entry.code && <p className="hint">{codeless.hint}</p>}
             {link && entry.code && !link.isPrefilled && <p className="hint">{t("claimsRedeemCopiesCode")}</p>}
-            {entry.status === "codePending" && (
-                <div className="pending-redemption-actions claim-actions">
-                    {entry.code && (
-                        <button type="button" onClick={() => copy(entry.code!)}>
-                            {copiedCode === entry.code ? t("pendingCopied") : t("pendingCopy")}
-                        </button>
-                    )}
-                    {link && (
-                        <a href={link.url} target="_blank" rel="noopener noreferrer"
-                           onClick={() => { if (entry.code && !link.isPrefilled) void copy(entry.code); }}>
-                            {entry.code ? t("claimsRedeem") : codeless.link}
-                        </a>
-                    )}
-                    <button type="button" onClick={() => markRedeemed(entry)}>{t("claimsMarkRedeemed")}</button>
-                </div>
-            )}
-        </div>
+            <div className="pending-redemption-actions claim-actions">
+                {entry.code && <code className="code-pill">{entry.code}</code>}
+                {entry.code && (
+                    <button type="button" onClick={() => copy(entry.code!)}>
+                        {copiedCode === entry.code ? t("pendingCopied") : t("pendingCopy")}
+                    </button>
+                )}
+                {link && (
+                    <a href={link.url} target="_blank" rel="noopener noreferrer"
+                       onClick={() => { if (entry.code && !link.isPrefilled) void copy(entry.code); }}>
+                        {entry.code ? t("claimsRedeem") : codeless.link}
+                    </a>
+                )}
+                <button type="button" onClick={() => markRedeemed(entry)}>{t("claimsMarkRedeemed")}</button>
+            </div>
+        </>
     );
 }
 

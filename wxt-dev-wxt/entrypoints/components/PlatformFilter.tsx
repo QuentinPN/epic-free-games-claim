@@ -10,9 +10,9 @@ const ALL_PLATFORMS: Platforms[] = [
     Platforms.IndieGala,
 ];
 
-// Short chip labels only — the underlying Platforms values (used for storage
-// and matching game.platform) are left untouched.
-const CHIP_LABELS: Record<Platforms, string> = {
+// Short labels (chips, a missing cover's tile) — the underlying Platforms
+// values (used for storage and matching game.platform) are left untouched.
+const PLATFORM_SHORT_NAMES: Record<Platforms, string> = {
     [Platforms.Steam]: "Steam",
     [Platforms.Epic]: "Epic",
     [Platforms.GOG]: "GOG",
@@ -47,7 +47,7 @@ function PlatformFilter({ visiblePlatforms, onChange }: PlatformFilterProps) {
                         aria-pressed={isActive}
                         onClick={() => toggle(platform)}
                     >
-                        {CHIP_LABELS[platform]}
+                        {PLATFORM_SHORT_NAMES[platform]}
                     </button>
                 );
             })}
@@ -56,4 +56,4 @@ function PlatformFilter({ visiblePlatforms, onChange }: PlatformFilterProps) {
 }
 
 export default PlatformFilter;
-export { ALL_PLATFORMS };
+export { ALL_PLATFORMS, PLATFORM_SHORT_NAMES };

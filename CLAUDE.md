@@ -73,9 +73,15 @@ a warning annotation. When a store's markup or API changes, update the canary al
   whether its optional site access is granted, and its sign-in page from `loginState.ts`'s
   `storeLoginUrl`; sends the throttled `recheckLogins`. Only supported stores: listing every signed-in
   site would need the `cookies` permission on all sites, deliberately not requested) and **Claims**
-  (`ClaimsHistory.tsx`: Daily / Weekly / Monthly / Yearly calendar periods in local time, weeks from
-  Monday, with counts and the claimed / not-claimed lists by store; a pending code has Copy, Redeem
-  (`redeemLink`) and Mark redeemed, which goes through `removePendingRedemption`)
+  (`ClaimsHistory.tsx`: the Free Games look — `PlatformFilter` chips (own `claimsPlatforms` key),
+  Daily / Weekly / Monthly / Yearly calendar periods in local time, weeks from Monday, three count chips
+  that also filter by result (`entriesWithStat`), then day sections (`groupByDay`, `daySectionLabel`)
+  of cards drawn with `GameCard.tsx`'s shared `GameCardFrame`: cover (the entry's `imageUrl`, else the
+  stored lists' game with the same id or title, `historyArtwork`; else a store-name tile), meta line
+  and coloured status (`popupText.ts`'s `historyMetaLine` / `historyStatus`). A pending code has
+  Copy, Redeem (`redeemLink`) and Mark redeemed, which goes through `removePendingRedemption`. The
+  Free Games list also marks claimed what the history has as claimed or redeemed
+  (`withHistoryClaimStatus`), so both tabs agree)
 - `utils/claimHistory.ts` — the Claims tab's history (`claimHistory` in storage.local, capped at 2000
   entries, oldest update dropped): one entry per store and game (`claimHistoryGameId`), status
   `claimed` / `notClaimed` / `codePending` / `codeRedeemed`, a reason as a pinned message key. A status

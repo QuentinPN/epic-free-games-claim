@@ -11,10 +11,15 @@ export type FreeGame = {
     future?: boolean;
     // Whether this account already has it (unset when not known): Amazon's
     // own per-user state for Prime Gaming, Steam's ownership list for Steam,
-    // and a claim tab's confirmation for Epic (see withEpicClaimStatus).
+    // and a claim tab's confirmation for Epic (see withEpicClaimStatus). The
+    // popup also marks what the claim history has as claimed, every store
+    // included (see withHistoryClaimStatus).
     claimed?: boolean;
     // Prime Gaming only: the store the game goes to.
     store?: string;
     // Epic's mobile giveaways only: the platform this copy is for.
     mobilePlatform?: "android" | "ios";
 }
+
+// The extension's icon, which the store parsers put in `img` when a store gives no cover.
+export const FALLBACK_GAME_IMAGE = "/icon/128.png";
