@@ -32,12 +32,6 @@
   "headerClaimingStatus": {
     "message": "Reclamando…"
   },
-  "sponsorPill": {
-    "message": "Donar"
-  },
-  "sponsorPillTooltip": {
-    "message": "Dona una vez o cada mes. Desde 5 USD al mes, tu nombre aparece en el README."
-  },
   "tabsLabel": {
     "message": "Secciones"
   },
@@ -525,33 +519,6 @@
   "promptNotNow": {
     "message": "Ahora no"
   },
-  "sponsorCardTitle_one": {
-    "message": "Ya reclamó $COUNT$ juego por ti",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "1"
-      }
-    }
-  },
-  "sponsorCardTitle_other": {
-    "message": "Ya reclamó $COUNT$ juegos por ti",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "20"
-      }
-    }
-  },
-  "sponsorCardBody": {
-    "message": "Gratis y hecho en mi tiempo libre. Las donaciones lo mantienen funcionando cuando las tiendas cambian."
-  },
-  "sponsorCardButton": {
-    "message": "Donar desde 2 USD"
-  },
-  "footerContact": {
-    "message": "Contacto"
-  },
   "badgeUpdated": {
     "message": "New"
   },
@@ -594,9 +561,6 @@
   },
   "whatsNewGotIt": {
     "message": "Entendido"
-  },
-  "whatsNewReadMore": {
-    "message": "Más información"
   },
   "welcomeFirstClaimAt": {
     "message": "Primera reclamación a las $TIME$",

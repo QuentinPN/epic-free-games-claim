@@ -32,12 +32,6 @@
   "headerClaimingStatus": {
     "message": "Récupération…"
   },
-  "sponsorPill": {
-    "message": "Faire un don"
-  },
-  "sponsorPillTooltip": {
-    "message": "Faites un don ponctuel ou mensuel. Dès 5 $$ US par mois, votre nom figure dans le README."
-  },
   "tabsLabel": {
     "message": "Sections"
   },
@@ -525,33 +519,6 @@
   "promptNotNow": {
     "message": "Plus tard"
   },
-  "sponsorCardTitle_one": {
-    "message": "Il a récupéré $COUNT$ jeu pour vous",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "1"
-      }
-    }
-  },
-  "sponsorCardTitle_other": {
-    "message": "Il a récupéré $COUNT$ jeux pour vous",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "20"
-      }
-    }
-  },
-  "sponsorCardBody": {
-    "message": "Gratuit et développé sur mon temps libre. Vos dons permettent de le maintenir à jour quand les boutiques changent."
-  },
-  "sponsorCardButton": {
-    "message": "Faire un don dès 2 $$ US"
-  },
-  "footerContact": {
-    "message": "Contact"
-  },
   "badgeUpdated": {
     "message": "MàJ"
   },
@@ -594,9 +561,6 @@
   },
   "whatsNewGotIt": {
     "message": "Compris"
-  },
-  "whatsNewReadMore": {
-    "message": "En savoir plus"
   },
   "welcomeFirstClaimAt": {
     "message": "Première récupération à $TIME$",

@@ -33,14 +33,6 @@
     "message": "Claiming…",
     "description": "Popup header, after the claimed count (\"47 games claimed · Claiming…\") while a claim run is going on."
   },
-  "sponsorPill": {
-    "message": "Donate",
-    "description": "Small button-like link after a heart in the popup header's right corner; opens the website's donate page. About 10 characters fit."
-  },
-  "sponsorPillTooltip": {
-    "message": "Donate once or monthly. From $$5 a month, your name goes in the README.",
-    "description": "Tooltip on the header's Donate link. Write $$ for a dollar sign: $$5 shows as $5."
-  },
   "tabsLabel": {
     "message": "Sections",
     "description": "Screen-reader name for the four tabs at the top of the popup (Settings, Free Games, Connections, Claims)."
@@ -558,33 +550,7 @@
   },
   "promptNotNow": {
     "message": "Not now",
-    "description": "Button on the rating card and on the donate card that hides the card."
-  },
-  "sponsorCardTitle_one": {
-    "message": "It has claimed $COUNT$ game for you",
-    "description": "Heading of a thank-you card that asks for a donation, shown after 20 or more claims. \"It\" is the extension; the number is in bold. Form for counts your language treats as singular.",
-    "placeholders": {
-      "count": { "content": "$1", "example": "1" }
-    }
-  },
-  "sponsorCardTitle_other": {
-    "message": "It has claimed $COUNT$ games for you",
-    "description": "Heading of a thank-you card that asks for a donation, shown after 20 or more claims. \"It\" is the extension; the number is in bold. Form for all other counts.",
-    "placeholders": {
-      "count": { "content": "$1", "example": "20" }
-    }
-  },
-  "sponsorCardBody": {
-    "message": "Free and built in my spare time. Donations keep it working when stores change.",
-    "description": "Text of the donation card. \"my\" is the developer; \"it\" is the extension."
-  },
-  "sponsorCardButton": {
-    "message": "Donate from $$2",
-    "description": "Main button of the donation card, after a heart; opens the website's donate page. Doesn't wrap. Write $$ for a dollar sign: $$2 shows as $2."
-  },
-  "footerContact": {
-    "message": "Contact",
-    "description": "Link at the bottom of the popup, after GitHub."
+    "description": "Button on the rating card that hides the card."
   },
   "badgeUpdated": {
     "message": "New",
@@ -623,10 +589,6 @@
   "whatsNewGotIt": {
     "message": "Got it",
     "description": "Button on the What's new card that hides it for good."
-  },
-  "whatsNewReadMore": {
-    "message": "Read more",
-    "description": "Link on the What's new card to the release notes on the website. Shares a row with the button: keep it short."
   },
   "welcomeFirstClaimAt": {
     "message": "First claim at $TIME$",

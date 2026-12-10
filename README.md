@@ -16,7 +16,7 @@ A browser extension that claims free games from the Epic Games Store, Steam, GOG
 - Prime Gaming: claims offers and redeems the codes on Amazon Games, Epic Games, GOG, Microsoft Store or Legacy Games. Requires Amazon Prime.
 - Lists current and upcoming free games, filterable by store.
 - Keeps codes that could not be redeemed automatically in the popup, ready to copy.
-- Shows sign-in status for each store and explains store errors. Problems can be reported to GitHub from the popup.
+- Shows sign-in status for each store and explains store errors.
 - Available in 8 languages.
 
 <p>

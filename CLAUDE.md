@@ -109,7 +109,7 @@ a warning annotation. When a store's markup or API changes, update the canary al
   once a day (`indieGalaClaimAttempts`), and none while IndieGala is recorded signed out. IndieGala's
   `login` answer (HTTP 200 `{"status":"login"}`) records signed out, stops the run's remaining tabs
   (`claimGames`' `shouldContinue`) and clears all attempts, so the first run after signing in claims them
-  all; "Claim now" skips the day and the signed-out gate. Every outcome goes to the activity log. Before
+  all; "Claim now" skips the day and the signed-out gate. Before
   4.1.4 the popup's list also decided claims and was written before claiming, so a freebie listed while
   signed out, or whose claim failed, was never claimed),
   `primeGamingGiveaway.ts`, `primeGamingApi.ts` (background Luna GraphQL lookup: Prime Gaming is
@@ -149,7 +149,6 @@ a warning annotation. When a store's markup or API changes, update the canary al
   per 2 minutes (`loginRecheckAt`) and skipped during a run). A store's "Log in" link only opens its
   sign-in page, never starts a claim; `popupText.ts`'s `loginDisplay` has an `unchecked` state (no
   answer yet, worded without alarm) apart from `signedOut`,
-  `siteLanguage.ts` (`withSiteLanguage`: every svitspindler.com link the extension opens (What's new, Donate, Contact, the milestone card) gets `lang=<catalog>`, the popup's catalog as BCP 47 (`zh-CN`, `es-419`), so the website opens in the popup's language. Applied where the link is used, not in the constants, since it reads `browser.i18n`. Left out on Firefox (the same consent rule) and for the English catalog, which is the fallback for untranslated languages: the website then reads the browser's language. Existing parameters stay first, a `#section` stays last),
   `captchaNotice.ts` (while a captcha waits, epic.content.ts shows a banner at the page's top edge
   and marks the tab title; both go when the captcha does or the script gives up),
   `epicPageState.ts` (what an Epic claim tab shows: "Get", "In Library", a signed-out store (the
@@ -177,13 +176,7 @@ a warning annotation. When a store's markup or API changes, update the canary al
   minutes), `epicClaimEnd.ts`
   (every claim tab closes itself at the end, an unsolved captcha after its 10-minute wait too, whose
   "captcha" warning then offers "Try again"; a game whose tab is open never gets a second one, on
-  any run). "Claim now" and "Try again" are ignored while a run is going (`isRunInProgress`),
-  `activityLog.ts` (last 30 entries, background-only:
-  each run's per-store outcome, claim tabs that got no answer and where they were, each claim tab's
-  outcome, Epic claims skipped, installs/updates and browser starts; page addresses without their
-  query; `logError` adds background errors nothing else records — uncaught ones, unhandled
-  rejections, a message handler's, failed start-up steps — once an hour per error, read from the log
-  itself since an idle MV3 worker loses its memory)
+  any run). "Claim now" and "Try again" are ignored while a run is going (`isRunInProgress`)
 - `wxt.config.ts` — manifest, permissions, browser targets. `@/*` aliases the project root.
   `declarativeNetRequestWithHostAccess` exists only so the background lookup can send Luna's
   Origin on its own GraphQL request (Luna rejects the extension origin with 403); it carries no

@@ -5,10 +5,8 @@ import {useStorage} from "@/entrypoints/hooks/useStorage.ts";
 import GamesList from "@/entrypoints/components/GamesList.tsx";
 import {ActiveTabs} from "@/entrypoints/enums/activeTabs.ts";
 import Settings from "@/entrypoints/components/Settings.tsx";
-import Footer from "@/entrypoints/components/Footer.tsx";
 import PopupHeader from "@/entrypoints/components/PopupHeader.tsx";
 import ReviewPrompt from "@/entrypoints/components/ReviewPrompt.tsx";
-import SponsorMilestonePrompt from "@/entrypoints/components/SponsorMilestonePrompt.tsx";
 import FirstClaimNote from "@/entrypoints/components/FirstClaimNote.tsx";
 import WhatsNewCard from "@/entrypoints/components/WhatsNewCard.tsx";
 import {usePromptChoice} from "@/entrypoints/hooks/usePromptChoice.ts";
@@ -39,14 +37,12 @@ function App() {
 
     return (
         <div className="App">
-            {/* choice is undefined until storage is read. One card at a time: no
-                Donate button while a card shows or before the choice is known.
-                Above the tabs, so a card shows on whichever tab opens. */}
-            <PopupHeader isReady={choice !== undefined} showSponsor={choice === null}/>
+            {/* choice is undefined until storage is read. Above the tabs, so a
+                card shows on whichever tab opens. */}
+            <PopupHeader isReady={choice !== undefined}/>
             <FirstClaimNote/>
             {choice === 'whatsNew' && <WhatsNewCard onAnswered={answered}/>}
             {choice === 'review' && <ReviewPrompt claimedCount={claimedCount} onAnswered={answered}/>}
-            {choice === 'sponsor' && <SponsorMilestonePrompt claimedCount={claimedCount} onAnswered={answered}/>}
             <nav className="tabs" aria-label={t("tabsLabel")}>
                 {TABS.map(({tab, label}) => (
                     <button type="button" key={tab} onClick={() => setActiveTab(tab)}
@@ -59,7 +55,6 @@ function App() {
             {activeTab === ActiveTabs.FREE_GAMES && <GamesList/>}
             {activeTab === ActiveTabs.CONNECTIONS && <Connections/>}
             {activeTab === ActiveTabs.CLAIMS && <ClaimsHistory/>}
-            <Footer/>
         </div>
     );
 }

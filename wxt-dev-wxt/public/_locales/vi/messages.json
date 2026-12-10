@@ -32,12 +32,6 @@
   "headerClaimingStatus": {
     "message": "Đang nhận…"
   },
-  "sponsorPill": {
-    "message": "Quyên góp"
-  },
-  "sponsorPillTooltip": {
-    "message": "Quyên góp một lần hoặc hằng tháng. Từ 5 USD mỗi tháng, tên bạn sẽ có trong README."
-  },
   "tabsLabel": {
     "message": "Mục"
   },
@@ -525,33 +519,6 @@
   "promptNotNow": {
     "message": "Để sau"
   },
-  "sponsorCardTitle_one": {
-    "message": "Đã nhận $COUNT$ game cho bạn",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "1"
-      }
-    }
-  },
-  "sponsorCardTitle_other": {
-    "message": "Đã nhận $COUNT$ game cho bạn",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "20"
-      }
-    }
-  },
-  "sponsorCardBody": {
-    "message": "Miễn phí và được làm trong thời gian rảnh của tôi. Các khoản quyên góp giúp tiện ích tiếp tục chạy khi các cửa hàng thay đổi."
-  },
-  "sponsorCardButton": {
-    "message": "Quyên góp từ 2 USD"
-  },
-  "footerContact": {
-    "message": "Liên hệ"
-  },
   "badgeUpdated": {
     "message": "Mới"
   },
@@ -594,9 +561,6 @@
   },
   "whatsNewGotIt": {
     "message": "Đã hiểu"
-  },
-  "whatsNewReadMore": {
-    "message": "Xem thêm"
   },
   "welcomeFirstClaimAt": {
     "message": "Lần nhận đầu tiên lúc $TIME$",

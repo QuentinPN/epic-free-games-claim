@@ -1,6 +1,6 @@
 /* Free Game Claimer popup. Dark in every OS theme: one bold element (the
-   header with the Donate button), then quiet, left-aligned groups. Chrome caps a
-   popup at 600 px, so the Settings tab with a prompt card has to fit in that. */
+   header), then quiet, left-aligned groups. Chrome caps a popup at 600 px, so
+   the Settings tab with a prompt card has to fit in that. */
 
 :root {
   --bg: #1f2023;
@@ -18,13 +18,7 @@
   --on-brand: #0d2a10;
   --warn: #f0ad4e;
   --danger: #ef6b65;
-  /* Contrast (WCAG AA, 4.5:1): white on --sponsor 5.1, --sponsor-text on
-     --sponsor-soft 4.9, --faint on --surface 4.9. */
-  --sponsor: #bf3989;
-  --sponsor-dark: #a62d73;
-  --sponsor-text: #ec8bc0;
-  --sponsor-soft: rgba(219, 97, 162, 0.16);
-  --sponsor-line: rgba(219, 97, 162, 0.45);
+  /* Contrast (WCAG AA, 4.5:1): --faint on --surface 4.9. */
   --radius: 6px;
   --radius-sm: 4px;
 
@@ -142,29 +136,6 @@ select {
 
 .app-claiming {
   color: var(--warn);
-}
-
-.sponsor-button {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border: 1px solid var(--sponsor-line);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.sponsor-button svg {
-  flex: none;
-  color: var(--sponsor-text);
-}
-
-.sponsor-button:hover {
-  color: var(--text);
-  background: var(--sponsor-soft);
 }
 
 /* ---------- Tabs ---------- */
@@ -623,7 +594,7 @@ button.health-status:hover {
   color: var(--muted);
 }
 
-/* Wraps: a link that doesn't fit drops to its own line. */
+/* Wraps: an action that doesn't fit drops to its own line. */
 .prompt-actions {
   display: flex;
   flex-wrap: wrap;
@@ -633,41 +604,6 @@ button.health-status:hover {
 
 .prompt-actions .btn {
   flex: 1;
-}
-
-.prompt-link {
-  flex: none;
-  color: var(--faint);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.prompt-link:hover {
-  color: var(--text);
-  text-decoration: underline;
-}
-
-.sponsor-card {
-  border-color: var(--sponsor-line);
-}
-
-.prompt-count {
-  color: var(--sponsor-text);
-  font-weight: 700;
-}
-
-.prompt-actions .btn-sponsor {
-  flex: 1.5;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: var(--sponsor);
-  color: #fff;
-}
-
-.prompt-actions .btn-sponsor:hover {
-  background: var(--sponsor-dark);
 }
 
 /* A green border marks news, not an ask. */
@@ -1070,24 +1006,4 @@ button.health-status:hover {
 
 .claim-actions {
   margin: 4px 0 0;
-}
-
-/* ---------- Footer ---------- */
-
-.app-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-  padding: 0 12px 8px;
-}
-
-.app-footer a {
-  color: var(--faint);
-  font-size: 12px;
-}
-
-.app-footer a:hover {
-  color: var(--text);
-  text-decoration: underline;
 }

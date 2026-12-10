@@ -32,12 +32,6 @@
   "headerClaimingStatus": {
     "message": "Resgatando…"
   },
-  "sponsorPill": {
-    "message": "Doar"
-  },
-  "sponsorPillTooltip": {
-    "message": "Doe uma vez ou todo mês. A partir de US$$5 por mês, seu nome entra no README."
-  },
   "tabsLabel": {
     "message": "Seções"
   },
@@ -525,33 +519,6 @@
   "promptNotNow": {
     "message": "Agora não"
   },
-  "sponsorCardTitle_one": {
-    "message": "Já resgatou $COUNT$ jogo para você",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "1"
-      }
-    }
-  },
-  "sponsorCardTitle_other": {
-    "message": "Já resgatou $COUNT$ jogos para você",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "20"
-      }
-    }
-  },
-  "sponsorCardBody": {
-    "message": "Grátis e feito no meu tempo livre. As doações mantêm tudo funcionando quando as lojas mudam."
-  },
-  "sponsorCardButton": {
-    "message": "Doar a partir de US$$2"
-  },
-  "footerContact": {
-    "message": "Contato"
-  },
   "badgeUpdated": {
     "message": "Novo"
   },
@@ -594,9 +561,6 @@
   },
   "whatsNewGotIt": {
     "message": "Entendi"
-  },
-  "whatsNewReadMore": {
-    "message": "Saiba mais"
   },
   "welcomeFirstClaimAt": {
     "message": "Primeiro resgate às $TIME$",

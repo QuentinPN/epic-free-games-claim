@@ -32,12 +32,6 @@
   "headerClaimingStatus": {
     "message": "领取中…"
   },
-  "sponsorPill": {
-    "message": "捐赠"
-  },
-  "sponsorPillTooltip": {
-    "message": "可一次性或按月捐赠。每月 $$5 起，你的名字会出现在 README 中。"
-  },
   "tabsLabel": {
     "message": "分区"
   },
@@ -525,33 +519,6 @@
   "promptNotNow": {
     "message": "以后再说"
   },
-  "sponsorCardTitle_one": {
-    "message": "它已为你领取了 $COUNT$ 款游戏",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "1"
-      }
-    }
-  },
-  "sponsorCardTitle_other": {
-    "message": "它已为你领取了 $COUNT$ 款游戏",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "20"
-      }
-    }
-  },
-  "sponsorCardBody": {
-    "message": "免费，由我在业余时间开发。你的捐赠能让它在商店变动后继续可用。"
-  },
-  "sponsorCardButton": {
-    "message": "$$2 起捐赠"
-  },
-  "footerContact": {
-    "message": "联系"
-  },
   "badgeUpdated": {
     "message": "新"
   },
@@ -594,9 +561,6 @@
   },
   "whatsNewGotIt": {
     "message": "知道了"
-  },
-  "whatsNewReadMore": {
-    "message": "了解详情"
   },
   "welcomeFirstClaimAt": {
     "message": "首次领取时间：$TIME$",
