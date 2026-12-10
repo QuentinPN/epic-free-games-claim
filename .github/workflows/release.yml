@@ -64,8 +64,23 @@ jobs:
             --upload-source-code dist/*-sources.zip \
             --timeout 1200000
 
+      # AMO signs a version only once: keep the signed xpi if a later step fails.
+      - name: Upload the signed Firefox build
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-firefox-xpi
+          path: |
+            wxt-dev-wxt/web-ext-artifacts/*.xpi
+            wxt-dev-wxt/release-assets/updates.json
+          if-no-files-found: error
+
       - name: Collect the release files and write updates.json
         run: |
+          count=$(find web-ext-artifacts -maxdepth 1 -name '*.xpi' | wc -l)
+          if [ "$count" -ne 1 ]; then
+            echo "::error::Expected exactly one .xpi in web-ext-artifacts, found $count"
+            exit 1
+          fi
           mkdir release-assets
           xpi="free-games-collector-${VERSION}-firefox.xpi"
           zip="free-games-collector-${VERSION}-chrome.zip"
