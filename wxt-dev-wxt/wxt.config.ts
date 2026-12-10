@@ -11,12 +11,15 @@ import { RUNTIME_CONTENT_SCRIPT_MATCHES } from './entrypoints/utils/runtimeConte
 interface GeckoSettings {
   id: string;
   strict_min_version: string;
+  // Where Firefox looks for newer signed builds of a self-distributed add-on.
+  update_url?: string;
   // Only 'none' for now: a data category added here must also be true of the code.
   data_collection_permissions: { required: Array<'none'> };
 }
 
 const GECKO_SETTINGS: GeckoSettings = {
-  id: '{116f2aed-395e-42cd-8bf1-1b221519911d}',
+  // Owned by this fork: the original author's id belongs to their AMO account.
+  id: 'free-game-claimer@quentinpn',
   // declarativeNetRequestWithHostAccess (the Luna lookup's Origin rewrite)
   // needs Firefox 113.
   strict_min_version: '113.0',
@@ -28,6 +31,12 @@ const GECKO_SETTINGS: GeckoSettings = {
     required: ['none'],
   },
 };
+
+// The release workflow (.github/workflows/release.yml) attaches updates.json to
+// every release; "latest/download" redirects to the newest release's asset.
+// Firefox build only: Chrome has no such setting.
+const FIREFOX_UPDATE_URL =
+  'https://github.com/QuentinPN/epic-free-games-claim/releases/latest/download/updates.json';
 
 export default defineConfig({
   outDir: "dist",
@@ -47,7 +56,7 @@ export default defineConfig({
   vite: () => ({
     esbuild: { legalComments: 'inline' },
   }),
-  manifest: {
+  manifest: ({ browser }) => ({
     // Text lives in public/_locales/<locale>/messages.json (English is the
     // fallback); entrypoints/tests/localeParity.test.ts checks every locale,
     // including the name's 45-character limit on addons.mozilla.org.
@@ -63,9 +72,9 @@ export default defineConfig({
       "https://store-site-backend-static-ipv4.ak.epicgames.com/*"
     ],
     browser_specific_settings: {
-      gecko: GECKO_SETTINGS,
+      gecko: browser === 'firefox' ? { ...GECKO_SETTINGS, update_url: FIREFOX_UPDATE_URL } : GECKO_SETTINGS,
     },
-  },
+  }),
   hooks: {
     'zip:sources:start': async (wxt) => {
       await copyFile(join(wxt.config.root, '..', 'LICENSE'), join(wxt.config.root, 'LICENSE'));
