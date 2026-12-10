@@ -118,6 +118,25 @@ export function claimHistoryGameId(platform: Platforms, url: string, title?: str
         .replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/)/i, "") || "/";
 }
 
+/**
+ * The listed games the history has as on the account (claimed, or a redeemed
+ * code), marked claimed: the one record every store's claim tab reports to,
+ * so the Free Games list agrees with the Claims tab. Steam's ownership lookup
+ * and IndieGala's claimed slugs never reached the list on their own.
+ */
+export function withHistoryClaimStatus<T extends Pick<FreeGame, "platform" | "link" | "title" | "claimed">>(
+    games: readonly T[],
+    history: readonly ClaimHistoryEntry[],
+): T[] {
+    const had = new Set(history
+        .filter((entry) => entry.status === "claimed" || entry.status === "codeRedeemed")
+        .map((entry) => `${entry.platform}|${entry.gameId}`));
+    if (had.size === 0) return [...games];
+    return games.map((game) => !game.claimed && had.has(`${game.platform}|${claimHistoryGameId(game.platform, game.link, game.title)}`)
+        ? { ...game, claimed: true }
+        : game);
+}
+
 // A status only moves on toward the game being had, so a late or repeated
 // report can't undo a claim or hide a pending code (a code's redeem failing
 // for another reason still leaves it pending).

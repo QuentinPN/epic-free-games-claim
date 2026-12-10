@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing';
 import { Platforms } from '@/entrypoints/enums/platforms.ts';
+import { FreeGame } from '@/entrypoints/types/freeGame.ts';
 import { getStorageItem } from '@/entrypoints/hooks/useStorage.ts';
 import {
     applyClaimUpdates,
@@ -15,6 +16,7 @@ import {
     periodRange,
     recordClaimHistory,
     redeemLink,
+    withHistoryClaimStatus,
 } from './claimHistory.ts';
 
 const EARLIER = new Date('2026-12-01T10:00:00.000Z');
@@ -218,5 +220,37 @@ describe('redeemLink', () => {
         expect(history).toHaveLength(CLAIM_HISTORY_MAX_ENTRIES);
         expect(history.some((entry) => entry.code === 'KEY-1')).toBe(true);
         expect(history.some((entry) => entry.title === 'Game 0')).toBe(false);
+    });
+});
+
+describe('withHistoryClaimStatus', () => {
+    const listed = (platform: Platforms, link: string, title: string): FreeGame => ({ platform, link, title, img: '' });
+
+    // Steam's ownership lookup and IndieGala's claimed slugs never reached the
+    // Free Games list, so games the Claims tab showed as claimed had no mark.
+    it('marks a listed Steam game and IndieGala freebie claimed once the history says so', () => {
+        const history = applyClaimUpdates([], [
+            { platform: Platforms.Steam, url: 'https://store.steampowered.com/app/204450/?snr=1', title: 'Call of Juarez: Gunslinger', status: 'claimed' },
+            { platform: Platforms.IndieGala, url: 'https://freebies.indiegala.com/my-darkest-witch/', title: 'My Darkest Witch', status: 'claimed' },
+        ], LATER);
+        const games = [
+            listed(Platforms.Steam, 'https://store.steampowered.com/app/204450/Call_of_Juarez_Gunslinger/', 'Call of Juarez: Gunslinger'),
+            listed(Platforms.IndieGala, 'https://freebies.indiegala.com/my-darkest-witch', 'My Darkest Witch'),
+        ];
+
+        expect(withHistoryClaimStatus(games, history).map((game) => game.claimed)).toEqual([true, true]);
+    });
+
+    it('leaves a game unmarked when its history entry is not a claim, or is for another store', () => {
+        const history = applyClaimUpdates([], [
+            { platform: Platforms.IndieGala, url: 'https://freebies.indiegala.com/ancient-evil', title: 'Ancient Evil', status: 'notClaimed', reason: 'historyReasonSignedOut' },
+            { platform: Platforms.Epic, url: 'https://store.steampowered.com/app/1/', title: 'Other', status: 'claimed' },
+        ], LATER);
+        const games = [
+            listed(Platforms.IndieGala, 'https://freebies.indiegala.com/ancient-evil', 'Ancient Evil'),
+            listed(Platforms.Steam, 'https://store.steampowered.com/app/1/', 'Other'),
+        ];
+
+        expect(withHistoryClaimStatus(games, history).map((game) => game.claimed)).toEqual([undefined, undefined]);
     });
 });

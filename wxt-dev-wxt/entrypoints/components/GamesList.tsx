@@ -7,6 +7,7 @@ import PlatformFilter, {ALL_PLATFORMS} from "@/entrypoints/components/PlatformFi
 import {Platforms} from "@/entrypoints/enums/platforms.ts";
 import {EPIC_CLAIMED_KEY, withEpicClaimStatus} from "@/entrypoints/utils/epicGames.ts";
 import {withoutEnded} from "@/entrypoints/utils/gameDates.ts";
+import {CLAIM_HISTORY_KEY, ClaimHistoryEntry, withHistoryClaimStatus} from "@/entrypoints/utils/claimHistory.ts";
 import {t} from "@/entrypoints/utils/i18n.ts";
 
 function GamesList() {
@@ -20,9 +21,13 @@ function GamesList() {
     const gogGames = useStorageValue<FreeGame[]>("gogGames") ?? [];
     const indieGalaGames = useStorageValue<FreeGame[]>("indieGalaGames") ?? [];
     const primeGamingGames = useStorageValue<FreeGame[]>("primeGamingGames") ?? [];
+    const history = useStorageValue<ClaimHistoryEntry[]>(CLAIM_HISTORY_KEY) ?? [];
     // Only what is free now or soon: a stored list can still hold giveaways
-    // that have ended (see withoutEnded).
-    const freeGames = withoutEnded([...epicGames, ...primeGamingGames, ...steamGames, ...gogGames, ...indieGalaGames]);
+    // that have ended (see withoutEnded). Claimed as the Claims tab has it.
+    const freeGames = withHistoryClaimStatus(
+        withoutEnded([...epicGames, ...primeGamingGames, ...steamGames, ...gogGames, ...indieGalaGames]),
+        history,
+    );
     const futureGames = withoutEnded(useStorageValue<FreeGame[]>("futureGames") ?? []);
     const [showFutureGames, setShowFutureGames] = useStorage<boolean>("showFutureGames", true);
     // Defaults to every platform so existing users see no change until they
