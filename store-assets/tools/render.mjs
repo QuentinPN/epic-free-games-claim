@@ -4,8 +4,7 @@
 // Run from wxt-dev-wxt/ after both captures: node ../store-assets/tools/render.mjs
 // --locale <name> (or STORE_LOCALE) renders that locale's Chrome screenshots instead,
 // from raw-ui/chrome/<name>/ and source/i18n/<name>.json, into chrome/<name>/;
-// --locale all renders every locale in source/i18n/locales.json. Locales listed under
-// "copies" there (es_419) are copied from theirs (es) after it renders.
+// --locale all renders every locale in source/i18n/locales.json.
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -43,22 +42,22 @@ try {
 function localeArgument() {
     const i = process.argv.indexOf("--locale");
     const name = i >= 0 ? process.argv[i + 1] : process.env.STORE_LOCALE;
-    if (i >= 0 && !name) throw new Error("--locale needs a name or all, e.g. --locale pt_BR");
+    if (i >= 0 && !name) throw new Error("--locale needs a name or all, e.g. --locale fr");
     if (name === "en") throw new Error("English is the default: run without --locale");
     return name || null;
 }
 
-// Each locale's Chrome screenshots, then the locales copied from them.
+// Each locale's Chrome screenshots.
 async function renderLocales(names) {
     for (const name of names) {
         const locale = I18N.locales[name];
         if (!locale) throw new Error(`unknown locale ${name}; source/i18n/locales.json has ${Object.keys(I18N.locales).join(", ")}`);
         const captions = JSON.parse(fs.readFileSync(path.join(I18N_DIR, `${name}.json`), "utf8"));
-        const files = pages.filter((file) => file.startsWith("screenshot-") && !(locale.skip ?? []).includes(file.replace(/\.html$/, "")));
+        const files = pages.filter((file) => file.startsWith("screenshot-"));
         const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `fgc-render-${name}-`));
         for (const file of files) {
             const key = file.replace(/\.html$/, "");
-            if (!captions[key]) throw new Error(`source/i18n/${name}.json has no captions for ${key} (or add it to the locale's skip list)`);
+            if (!captions[key]) throw new Error(`source/i18n/${name}.json has no captions for ${key}`);
             const i18n = { lang: locale.tag, captions: captions[key] };
             const shrunk = await renderPage(file, "chrome", tmpDir, { locale: name, i18n });
             console.log(`${name} ${key}${shrunk ? `: shrunk ${shrunk}` : ""}`);
@@ -68,12 +67,6 @@ async function renderLocales(names) {
         fs.mkdirSync(outDir, { recursive: true });
         execFileSync("python3", ["-I", path.join(import.meta.dirname, "finalize.py"), tmpDir, outDir], { stdio: "inherit" });
         fs.rmSync(tmpDir, { recursive: true, force: true });
-        for (const [copy, from] of Object.entries(I18N.copies ?? {})) {
-            if (from !== name) continue;
-            fs.rmSync(path.join(ROOT, "chrome", copy), { recursive: true, force: true });
-            fs.cpSync(outDir, path.join(ROOT, "chrome", copy), { recursive: true });
-            console.log(`copied chrome/${name}/ to chrome/${copy}/`);
-        }
     }
 }
 

@@ -5,9 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { Catalog, CatalogMessage } from './fakeI18n';
 
-// Checks every translation in public/_locales against the English catalog.
-// With English alone it passes trivially; it is there for the day a
-// translation arrives, to catch what would break the popup or the extension.
+// Checks every translation in public/_locales against the English catalog, to
+// catch what would break the popup or the extension.
 
 const LOCALES_DIR = fileURLToPath(new URL('../../public/_locales', import.meta.url));
 const DEFAULT_LOCALE = 'en';

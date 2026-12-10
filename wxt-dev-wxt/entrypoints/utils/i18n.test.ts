@@ -49,12 +49,6 @@ describe('tPlural', () => {
     expect(tPlural('headerClaimedCount', 0)).toBe('0 game claimed');
   });
 
-  it('reads a region-specific catalog name such as pt_BR', () => {
-    useCatalogLocale('pt_BR');
-
-    expect(tPlural('headerClaimedCount', 1)).toBe('1 game claimed');
-  });
-
   it('takes other substitutions in place of the count', () => {
     expect(tPlural('headerClaimedCount', 2, ['two'])).toBe('two games claimed');
   });
@@ -73,13 +67,6 @@ describe('formatLocale', () => {
 
     expect(formatLocale()).toBe('en-GB');
   });
-
-  it('gives a region-specific catalogue as a BCP 47 tag', () => {
-    vi.spyOn(fakeBrowser.i18n, 'getUILanguage').mockReturnValue('de');
-    useCatalogLocale('pt_BR');
-
-    expect(formatLocale()).toBe('pt-BR');
-  });
 });
 
 describe('splitAtSlot', () => {
@@ -92,22 +79,16 @@ describe('splitAtSlot', () => {
   });
 });
 
-// Screen readers pick their voice, and browsers their CJK glyphs, from <html lang>.
+// Screen readers pick their voice from <html lang>.
 describe('applyDocumentLanguage', () => {
   afterEach(() => {
     document.documentElement.lang = 'en';
   });
 
-  it("sets the page's language to the served catalogue's, as a BCP 47 tag", () => {
-    useCatalogLocale('zh_CN');
+  it("sets the page's language to the served catalogue's", () => {
+    useCatalogLocale('fr');
     applyDocumentLanguage(document);
-    expect(document.documentElement.lang).toBe('zh-CN');
-  });
-
-  it('keeps a numeric region', () => {
-    useCatalogLocale('es_419');
-    applyDocumentLanguage(document);
-    expect(document.documentElement.lang).toBe('es-419');
+    expect(document.documentElement.lang).toBe('fr');
   });
 
   it('follows the catalogue, not the browser, when the language has no translation', () => {
