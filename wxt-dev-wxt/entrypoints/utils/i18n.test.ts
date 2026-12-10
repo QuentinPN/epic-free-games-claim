@@ -67,7 +67,6 @@ describe('formatLocale', () => {
 
     expect(formatLocale()).toBe('en-GB');
   });
-
 });
 
 describe('splitAtSlot', () => {

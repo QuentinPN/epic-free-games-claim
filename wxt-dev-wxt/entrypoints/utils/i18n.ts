@@ -13,10 +13,11 @@ export function t(key: MessageKey, substitutions?: string | string[]): string {
     return browser.i18n.getMessage(key, substitutions);
 }
 
-// The catalog the browser actually serves (en or fr), a BCP 47 tag. Not the UI
-// language: with no translation for it, the text is English.
+// The catalog the browser actually serves (en or fr), as a BCP 47 tag (a
+// region folder name like pt_BR becomes pt-BR). Not the UI language: with no
+// translation for it, the text is English.
 export function catalogLocale(): string {
-    return t("catalogLocale");
+    return t("catalogLocale").replace("_", "-");
 }
 
 // <html lang> for the popup: screen readers pick their voice from it, so it
