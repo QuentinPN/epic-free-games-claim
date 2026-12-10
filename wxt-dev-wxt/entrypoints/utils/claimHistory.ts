@@ -461,14 +461,15 @@ export interface DaySection {
     entries: ClaimHistoryEntry[];
 }
 
-// Entries (newest first) split by the local day they last changed, in order.
+// Entries (newest first) split by the local day they last changed, in order;
+// those with no valid date share one section (an Invalid Date).
 export function groupByDay(entries: readonly ClaimHistoryEntry[]): DaySection[] {
     const sections: DaySection[] = [];
     for (const entry of entries) {
         const at = new Date(entry.updatedAt);
         const day = new Date(at.getFullYear(), at.getMonth(), at.getDate());
         const last = sections[sections.length - 1];
-        if (last && last.day.getTime() === day.getTime()) last.entries.push(entry);
+        if (last && Object.is(last.day.getTime(), day.getTime())) last.entries.push(entry);
         else sections.push({ day, entries: [entry] });
     }
     return sections;
@@ -503,7 +504,8 @@ export function gameArtworkIndex(games: readonly FreeGame[]): ArtworkIndex {
 // An entry's own cover, else its game's in a stored list; none: a placeholder.
 export function historyArtwork(entry: ClaimHistoryEntry, index: ArtworkIndex): HistoryArtwork {
     if (entry.imageUrl) return withoutUnset({ imageUrl: entry.imageUrl, description: entry.description });
-    const listed = index.get(artworkKey(entry.platform, entry.gameId)) ?? index.get(titleKey(entry.platform, entry.title));
+    const listed = index.get(artworkKey(entry.platform, entry.gameId))
+        ?? (entry.code ? index.get(titleKey(entry.platform, entry.title)) : undefined);
     return listed ?? withoutUnset({ description: entry.description });
 }
 

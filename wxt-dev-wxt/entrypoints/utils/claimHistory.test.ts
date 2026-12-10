@@ -294,9 +294,15 @@ describe('historyArtwork', () => {
 
     it('finds a code, kept by its code, by its offer\'s title', () => {
         const offer: FreeGame = { platform: Platforms.PrimeGaming, link: 'https://luna.amazon.com/claims/x/dp/amzn1.x', title: 'WarBreeds', img: 'https://cdn/wb.jpg' };
-        const code = entry({ platform: Platforms.PrimeGaming, gameId: 'code:AAAA', title: 'WarBreeds', status: 'codePending' });
+        const code = entry({ platform: Platforms.PrimeGaming, gameId: 'code:AAAA', code: 'AAAA', title: 'WarBreeds', status: 'codePending' });
 
         expect(historyArtwork(code, gameArtworkIndex([offer])).imageUrl).toBe('https://cdn/wb.jpg');
+    });
+
+    it("doesn't borrow another game's cover by title for an entry without a code", () => {
+        const other: FreeGame = { ...epicListed, link: 'https://store.epicgames.com/en-US/p/other' };
+
+        expect(historyArtwork(entry({ gameId: 'p/unlisted' }), gameArtworkIndex([other])).imageUrl).toBeUndefined();
     });
 
     it("leaves a game listed with only the stand-in icon to the placeholder", () => {
@@ -319,6 +325,12 @@ describe('groupByDay', () => {
             [new Date(2026, 11, 31), ['eve late', 'eve early']],
             [new Date(2026, 11, 30), ['before']],
         ]);
+    });
+
+    it('groups entries with an invalid date in one section', () => {
+        const entries = [entry({ title: 'a', updatedAt: 'nope' }), entry({ title: 'b', updatedAt: '' })];
+
+        expect(groupByDay(entries).map((section) => section.entries.length)).toEqual([2]);
     });
 });
 
