@@ -37,6 +37,9 @@ Download from the [latest release](https://github.com/QuentinPN/epic-free-games-
   <img src="docs/readme/screenshot-4-library.png" width="49%" alt="Current and upcoming free games">
   <img src="docs/readme/screenshot-5-pending.png" width="49%" alt="Codes waiting for a manual redeem">
 </p>
+<p>
+  <img src="docs/readme/screenshot-6-claims.png" width="49%" alt="Claims: claimed and missed games by week, and why one was missed">
+</p>
 
 ## Setup
 

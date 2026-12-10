@@ -44,7 +44,8 @@ function localeTag(name) {
 
 // How Chrome is started in LOCALE_TAG: see the header.
 function localeLaunchOptions() {
-    if (!LOCALE_TAG) return { channel: "chromium", locale: "en-US", args: [] };
+    // Windows and Linux Chrome otherwise take the system's language.
+    if (!LOCALE_TAG) return { channel: "chromium", locale: "en-US", args: process.platform === "darwin" ? [] : ["--lang=en-US"] };
     if (process.platform === "darwin") {
         return {
             executablePath: path.join(TOOLS_DIR, "chrome-applelanguages.sh"),
@@ -60,8 +61,11 @@ function localeLaunchOptions() {
 }
 
 // An unpacked extension's id: sha256 of its absolute path, hex digits mapped to a-p.
+// Windows Chrome hashes the path as UTF-16LE (its native string).
 function unpackedId(dir) {
-    return [...createHash("sha256").update(fs.realpathSync(dir)).digest("hex").slice(0, 32)]
+    const realPath = fs.realpathSync(dir);
+    const bytes = process.platform === "win32" ? Buffer.from(realPath, "utf16le") : realPath;
+    return [...createHash("sha256").update(bytes).digest("hex").slice(0, 32)]
         .map((c) => String.fromCharCode(97 + parseInt(c, 16))).join("");
 }
 
