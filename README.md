@@ -1,10 +1,18 @@
-# Free Game Claimer
+# Free Games Collector
 
-![Free Game Claimer claims free games from Epic Games, Steam, GOG, Prime Gaming and IndieGala](docs/readme/banner.png)
+![Free Games Collector claims free games from Epic Games, Steam, GOG, Prime Gaming and IndieGala](docs/readme/banner.png)
 
 A browser extension that claims free games from the Epic Games Store, Steam, GOG, IndieGala and Prime Gaming. It checks the stores on a schedule and adds new free games to the accounts you are signed in to.
 
-This fork removes the uninstall page, the welcome tab, problem reports, the activity log and every link to the original author's site or GitHub. Install it from a local build (see Development).
+This fork removes the uninstall page, the welcome tab, problem reports, the activity log and every link to the original author's site or GitHub.
+
+## Install
+
+Download from the [latest release](https://github.com/QuentinPN/epic-free-games-claim/releases/latest).
+
+**Firefox:** download the `.xpi` file and open it in Firefox. It is signed by Mozilla and updates itself.
+
+**Chrome:** download the `.zip` file and unzip it somewhere permanent, because Chrome loads the extension from that folder. Open `chrome://extensions`, turn on Developer mode, choose Load unpacked and select the folder. To update, replace the folder's contents with the new release and click the reload button on the extension's card.
 
 ## Features
 

@@ -1,4 +1,4 @@
-/* Free Game Claimer popup. Dark in every OS theme: one bold element (the
+/* Free Games Collector popup. Dark in every OS theme: one bold element (the
    header), then quiet, left-aligned groups. Chrome caps a popup at 600 px, so
    the Settings tab with a prompt card has to fit in that. */
 
@@ -207,17 +207,6 @@ select {
 
 .btn-secondary:not(:disabled):hover {
   border-color: var(--brand);
-}
-
-.btn-quiet {
-  background: none;
-  border-color: var(--line);
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.btn-quiet:hover {
-  color: var(--text);
 }
 
 /* ---------- Settings groups ---------- */
@@ -587,11 +576,6 @@ button.health-status:hover {
   margin-bottom: 2px;
   font-size: 13px;
   font-weight: 650;
-}
-
-.prompt-card p {
-  margin-bottom: 9px;
-  color: var(--muted);
 }
 
 /* Wraps: an action that doesn't fit drops to its own line. */

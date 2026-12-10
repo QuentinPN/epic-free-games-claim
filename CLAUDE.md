@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## What this is
 
-A cross-browser (Chrome + Firefox) **WebExtension** that automatically claims free
+**Free Games Collector** is a cross-browser (Chrome + Firefox) **WebExtension** that automatically claims free
 games from Epic Games Store, GOG, IndieGala, and Prime Gaming, and surfaces free Steam
 games. Built with **WXT** (Web Extension Toolkit), **React 19**, and **TypeScript**.
 
@@ -211,6 +211,19 @@ a warning annotation. When a store's markup or API changes, update the canary al
   `host_permissions` and declares them as `optional_host_permissions` (MV3) or
   `optional_permissions` (MV2/Firefox). New hosts go in a group, not `host_permissions`; check
   `dist/chrome-mv3/manifest.json` after a build.
+
+## Releasing
+
+Friends install from GitHub Releases (`.github/workflows/release.yml`). To ship: bump `version` in
+`wxt-dev-wxt/package.json`, merge, then tag the merge commit `vX.Y.Z` and push the tag. The workflow
+checks the tag equals the package version, runs compile and tests, builds both browsers, signs the
+Firefox build on AMO's unlisted channel (`web-ext sign`, with the `wxt zip -b firefox` sources zip
+uploaded for review of the minified bundles) and creates the release with the `.xpi`, the Chrome zip
+and `updates.json`. Installed Firefox copies read `updates.json` through `gecko.update_url`
+(`wxt.config.ts`, Firefox build only); neither that URL nor the gecko id
+`free-game-claimer@quentinpn` may change once users have a build. A version can be signed once: a
+failed release needs a new version, not a re-run of the same one. Repo secrets: `AMO_JWT_ISSUER` and
+`AMO_JWT_SECRET` (addons.mozilla.org API keys).
 
 ## Conventions
 

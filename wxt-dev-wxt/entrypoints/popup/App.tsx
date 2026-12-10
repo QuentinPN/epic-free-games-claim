@@ -6,10 +6,9 @@ import GamesList from "@/entrypoints/components/GamesList.tsx";
 import {ActiveTabs} from "@/entrypoints/enums/activeTabs.ts";
 import Settings from "@/entrypoints/components/Settings.tsx";
 import PopupHeader from "@/entrypoints/components/PopupHeader.tsx";
-import ReviewPrompt from "@/entrypoints/components/ReviewPrompt.tsx";
 import FirstClaimNote from "@/entrypoints/components/FirstClaimNote.tsx";
 import WhatsNewCard from "@/entrypoints/components/WhatsNewCard.tsx";
-import {usePromptChoice} from "@/entrypoints/hooks/usePromptChoice.ts";
+import {useWhatsNewVisible} from "@/entrypoints/hooks/useWhatsNewVisible.ts";
 import Connections from "@/entrypoints/components/Connections.tsx";
 import ClaimsHistory from "@/entrypoints/components/ClaimsHistory.tsx";
 import {MessageKey, t} from "@/entrypoints/utils/i18n.ts";
@@ -24,7 +23,7 @@ const TABS: { tab: ActiveTabs; label: MessageKey }[] = [
 
 function App() {
     const [activeTab, setActiveTab] = useStorage<ActiveTabs>("activeTab", ActiveTabs.MAIN);
-    const {choice, claimedCount, answered} = usePromptChoice();
+    const {visible: whatsNewVisible, dismissed} = useWhatsNewVisible();
 
     // In an effect, not the render body: a throw here used to take the whole
     // popup down with it, and clearing the badge is a side effect either way.
@@ -37,12 +36,11 @@ function App() {
 
     return (
         <div className="App">
-            {/* choice is undefined until storage is read. Above the tabs, so a
-                card shows on whichever tab opens. */}
-            <PopupHeader isReady={choice !== undefined}/>
+            {/* whatsNewVisible is undefined until storage is read. Above the tabs,
+                so the card shows on whichever tab opens. */}
+            <PopupHeader isReady={whatsNewVisible !== undefined}/>
             <FirstClaimNote/>
-            {choice === 'whatsNew' && <WhatsNewCard onAnswered={answered}/>}
-            {choice === 'review' && <ReviewPrompt claimedCount={claimedCount} onAnswered={answered}/>}
+            {whatsNewVisible && <WhatsNewCard onAnswered={dismissed}/>}
             <nav className="tabs" aria-label={t("tabsLabel")}>
                 {TABS.map(({tab, label}) => (
                     <button type="button" key={tab} onClick={() => setActiveTab(tab)}

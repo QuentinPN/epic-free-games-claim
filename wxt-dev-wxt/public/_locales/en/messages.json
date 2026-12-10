@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "Free Game Claimer: Epic, Steam, GOG, Prime",
-    "description": "Extension name in the browser's extension list and on the store pages. At most 45 characters (addons.mozilla.org limit). Keep \"Free Game Claimer\" and the store names in English."
+    "message": "Free Games Collector: Epic, Steam, GOG, Prime",
+    "description": "Extension name in the browser's extension list and on the store pages. At most 45 characters (Firefox add-ons limit). Keep \"Free Games Collector\" and the store names in English."
   },
   "extDescription": {
     "message": "Automatically claim free games from Epic Games Store, Steam, GOG, IndieGala and Prime Gaming. Just stay signed in.",
     "description": "Short description in the browser's extension list and on the store pages. At most 132 characters (Chrome Web Store limit). Keep the store names in English."
   },
   "extActionTitle": {
-    "message": "Free Game Claimer",
+    "message": "Free Games Collector",
     "description": "Tooltip on the extension's toolbar button. The product name: keep it in English."
   },
   "catalogLocale": {
@@ -291,12 +291,12 @@
     }
   },
   "captchaNotice": {
-    "message": "Free Game Claimer: solve the captcha and the claim will finish by itself.",
-    "description": "Banner shown on Epic's page while a captcha waits for the user. Keep \"Free Game Claimer\" in English."
+    "message": "Free Games Collector: solve the captcha and the claim will finish by itself.",
+    "description": "Banner shown on Epic's page while a captcha waits for the user. Keep \"Free Games Collector\" in English."
   },
   "epicActionNotice": {
-    "message": "Free Game Claimer: do what this page asks and the claim will finish by itself.",
-    "description": "Banner shown on Epic's page while an age check or a security check waits for the user. Keep \"Free Game Claimer\" in English."
+    "message": "Free Games Collector: do what this page asks and the claim will finish by itself.",
+    "description": "Banner shown on Epic's page while an age check or a security check waits for the user. Keep \"Free Games Collector\" in English."
   },
   "captchaTabTitle": {
     "message": "Captcha",
@@ -525,32 +525,6 @@
   "pendingOpenOnAmazon": {
     "message": "Open on Amazon",
     "description": "Small link that opens that Amazon page. Shares the row: keep it short."
-  },
-  "reviewPromptTitle": {
-    "message": "Enjoying Free Game Claimer?",
-    "description": "Heading of a card above the tabs that asks for a store rating. Keep \"Free Game Claimer\" in English."
-  },
-  "reviewPromptBody_one": {
-    "message": "It has claimed $COUNT$ game for you. A quick rating helps other players find it.",
-    "description": "Text of the rating card. \"It\" is the extension. Form for counts your language treats as singular.",
-    "placeholders": {
-      "count": { "content": "$1", "example": "1" }
-    }
-  },
-  "reviewPromptBody_other": {
-    "message": "It has claimed $COUNT$ games for you. A quick rating helps other players find it.",
-    "description": "Text of the rating card. \"It\" is the extension. Form for all other counts.",
-    "placeholders": {
-      "count": { "content": "$1", "example": "5" }
-    }
-  },
-  "reviewPromptRate": {
-    "message": "Rate it",
-    "description": "Button on the rating card that opens the store's review page. Shares a row with two other actions."
-  },
-  "promptNotNow": {
-    "message": "Not now",
-    "description": "Button on the rating card that hides the card."
   },
   "badgeUpdated": {
     "message": "New",

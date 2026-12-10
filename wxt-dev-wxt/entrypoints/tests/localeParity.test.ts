@@ -11,7 +11,7 @@ import type { Catalog, CatalogMessage } from './fakeI18n';
 
 const LOCALES_DIR = fileURLToPath(new URL('../../public/_locales', import.meta.url));
 const DEFAULT_LOCALE = 'en';
-// addons.mozilla.org rejects longer names; the Chrome Web Store, longer descriptions.
+// Firefox add-ons rejects longer names; the Chrome Web Store, longer descriptions.
 const MAX_NAME_LENGTH = 45;
 const MAX_DESCRIPTION_LENGTH = 132;
 const KEY_PATTERN = /^[A-Za-z0-9_]+$/;

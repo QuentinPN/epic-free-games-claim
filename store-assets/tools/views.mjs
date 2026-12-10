@@ -11,7 +11,7 @@ const GAMES = {
     gogGames: [],
 };
 
-// A long-time user: every store on and signed in, the prompts already answered.
+// A long-time user: every store on and signed in, what's new already seen.
 export const BASE = {
     ...GAMES,
     active: true,
@@ -25,7 +25,6 @@ export const BASE = {
     primeGamingHasPrime: true,
     steamMinPositivePercent: 70,
     showFutureGames: true,
-    reviewPrompt: "rated",
 };
 
 // name -> storage on top of BASE, and the elements the callouts point at.
