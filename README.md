@@ -4,7 +4,7 @@
 
 A browser extension that claims free games from the Epic Games Store, Steam, GOG, IndieGala and Prime Gaming. It checks the stores on a schedule and adds new free games to the accounts you are signed in to.
 
-[Chrome Web Store](https://chromewebstore.google.com/detail/free-game-claimer-for-ste/mndghaafpgiinfecbbbcppppiblmjepk?utm_source=epic-free-games-claim-readme) · [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/free-game-claime-steam-epic/?utm_source=epic-free-games-claim-readme)
+This fork removes the uninstall page, the welcome tab, problem reports, the activity log and every link to the original author's site or GitHub. Install it from a local build (see Development).
 
 ## Features
 
@@ -16,7 +16,9 @@ A browser extension that claims free games from the Epic Games Store, Steam, GOG
 - Prime Gaming: claims offers and redeems the codes on Amazon Games, Epic Games, GOG, Microsoft Store or Legacy Games. Requires Amazon Prime.
 - Lists current and upcoming free games, filterable by store.
 - Keeps codes that could not be redeemed automatically in the popup, ready to copy.
-- Shows sign-in status for each store and explains store errors. Problems can be reported to GitHub from the popup.
+- Connections tab: sign-in status and site access for each store.
+- Claims tab: history of claimed and missed games by day, week, month or year, with codes to copy or redeem.
+- Explains store errors.
 - Available in 8 languages.
 
 <p>
@@ -37,89 +39,14 @@ The first claim runs 30 minutes after installation.
 
 ## Privacy
 
-The extension uses your existing browser sessions and never handles passwords. It has no analytics or tracking, and settings stay in your browser. A Legacy Games email, if you enter one, is sent only to Legacy Games. On uninstall, a feedback page on svitspindler.com opens with the extension version and browser in its address (on Chrome also the browser language and install date). Report a problem opens a GitHub issue form for diagnostics, and nothing is posted until you submit it: on Chrome they're filled into the form through its address, so GitHub receives them when it opens; on Firefox the popup copies them for you to paste.
-
-## Compared to free-games-claimer
-
-[vogler/free-games-claimer](https://github.com/vogler/free-games-claimer) is a command-line tool that runs with Node or Docker. Free Game Claimer runs in your browser, needs no server, and also supports Steam and IndieGala.
-
-## Support
-
-I maintain Free Game Claimer in my spare time. Sponsorships and donations help keep it free, and so do ratings on the [Chrome Web Store](https://chromewebstore.google.com/detail/free-game-claimer-for-ste/mndghaafpgiinfecbbbcppppiblmjepk?utm_source=epic-free-games-claim-readme) and [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/free-game-claime-steam-epic/?utm_source=epic-free-games-claim-readme).
-
-[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/spin311?metadata_source=epic-free-games-claim-readme)
-
-[![Donate with PayPal button](https://www.paypalobjects.com/en_US/i/btn/btn_donateCC_LG.gif)](https://www.paypal.com/donate/?hosted_button_id=4WXEWMN3QGLGY)
-
-### Sponsors
-
-<!-- Cards follow the GitHub Sponsors tiers. Never list a private sponsorship.
-     $25 a month (Sponsor, at most two): the first row, added only while someone sponsors at that tier. Their logo
-       (or avatar), one line and one direct link, read against the rules on the tier before adding:
-       <table>
-         <tr>
-           <td align="center" valign="top" width="240">
-             <sub>Sponsor</sub><br>
-             <a href="https://example.com"><img src="LOGO" height="64" alt="NAME"><br><b>NAME</b></a>
-             <br><sub>Their line</sub>
-           </td>
-         </tr>
-       </table>
-       Remove the row when the sponsorship ends. The same line goes at the end of each release's notes and its Ko-fi
-       post: "Sponsored by NAME: their line."
-     $15 a month (Champion): a row of its own above the $5 row, added only while someone sponsors at that tier:
-       <table>
-         <tr>
-           <td align="center" valign="top" width="200">
-             <a href="https://github.com/LOGIN"><img src="https://avatars.githubusercontent.com/u/ID?v=4&s=240" width="120" height="120" alt="LOGIN"><br><b>LOGIN</b></a>
-           </td>
-         </tr>
-       </table>
-       Picture 120px (s=240), name in <b>, cell width 200, optional message and link. Their name also goes in the
-       thank-you line at the end of each release's notes: "Thanks to NAME for sponsoring."
-     $5 a month: picture 64px (s=128), name in <sub>, cell width 96. Name and picture only.
-     Past sponsors, $50 or more once (GitHub Sponsors or PayPal): picture 96px (s=192), name in <b>, cell width 180,
-       optional message and link. A PayPal donor without a GitHub name gets a card without a picture.
-     Messages and links come through svitspindler.com/contact or a PayPal note. One short line in the sponsor's words,
-       read before adding. Put it after the name's </a>:
-       <br><sub>Their message</sub><br><sub><a href="https://example.com">example.com</a></sub>
-     Every <td> gets valign="top" so the cards in a row line up. -->
-
-Thank you to everyone who sponsors these extensions. [Become a sponsor](https://github.com/sponsors/spin311?metadata_source=epic-free-games-claim-readme).
-
-<table>
-  <tr>
-    <td align="center" valign="top" width="96">
-      <a href="https://github.com/ThudMackie"><img src="https://avatars.githubusercontent.com/u/354200217?v=4&s=128" width="64" height="64" alt="ThudMackie"><br><sub>ThudMackie</sub></a>
-    </td>
-  </tr>
-</table>
-
-#### Past sponsors
-
-<table>
-  <tr>
-    <td align="center" valign="top" width="180">
-      <a href="https://github.com/Borsckor"><img src="https://avatars.githubusercontent.com/u/131564239?v=4&s=192" width="96" height="96" alt="Borsckor"><br><b>Borsckor</b></a>
-    </td>
-  </tr>
-</table>
-
-#### What sponsors get
-
-- $5 a month (Backer): your name and avatar in this list, in all three extension READMEs.
-- $15 a month (Champion): the biggest personal card in this section (your avatar, your name in bold, a short message and a link to you) and your name in the thank-you line of every release's notes.
-- $25 a month (Sponsor), for an app, game, tool or company: your logo, one line and one link at the top of this section, marked "Sponsor", and the same line in every release's notes and its Ko-fi post. At most two at a time. I review each one first; the tier lists what I don't accept.
-- $50 once, through [GitHub Sponsors](https://github.com/sponsors/spin311?metadata_source=epic-free-games-claim-readme) or [PayPal](https://www.paypal.com/donate/?hosted_button_id=4WXEWMN3QGLGY): a card under Past sponsors, with a short message and a link.
-
-Send your message and link, or your logo for the Sponsor tier, through the [contact form](https://svitspindler.com/contact) or in the PayPal note. I review each one before adding it.
+The extension uses your existing browser sessions and never handles passwords. It has no analytics or tracking, opens no page of its own, and settings and claim history stay in your browser. A Legacy Games email, if you enter one, is sent only to Legacy Games.
 
 ## Development
 
-Built with [WXT](https://wxt.dev/), React and TypeScript. One codebase produces the Chrome (MV3) and Firefox (MV2) builds. Requires Node.js 20 or newer.
+Built with WXT, React and TypeScript. One codebase produces the Chrome (MV3) and Firefox (MV2) builds. Requires Node.js 20 or newer.
 
 ```bash
-git clone https://github.com/spin311/epic-free-games-claim.git
+git clone <this repository>
 cd epic-free-games-claim/wxt-dev-wxt
 npm install
 
@@ -136,7 +63,7 @@ To load a build, open `chrome://extensions`, enable Developer mode and choose Lo
 
 ## Contributing
 
-Issues and pull requests are welcome. For a broken store, use Report a problem in the popup; it includes the details needed to fix it. Run `npm run compile` and `npm test` before opening a pull request.
+Run `npm run compile` and `npm test` before committing.
 
 ## License
 

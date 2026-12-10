@@ -32,12 +32,6 @@
   "headerClaimingStatus": {
     "message": "Récupération…"
   },
-  "sponsorPill": {
-    "message": "Faire un don"
-  },
-  "sponsorPillTooltip": {
-    "message": "Faites un don ponctuel ou mensuel. Dès 5 $$ US par mois, votre nom figure dans le README."
-  },
   "tabsLabel": {
     "message": "Sections"
   },
@@ -46,6 +40,12 @@
   },
   "freeGamesTab": {
     "message": "Jeux gratuits"
+  },
+  "connectionsTab": {
+    "message": "Comptes"
+  },
+  "claimsTab": {
+    "message": "Historique"
   },
   "autoClaimSwitch": {
     "message": "Récupération auto"
@@ -186,12 +186,6 @@
       }
     }
   },
-  "reportProblem": {
-    "message": "Signaler ce problème"
-  },
-  "reportProblemFooter": {
-    "message": "Signaler un problème"
-  },
   "dialogClose": {
     "message": "Fermer"
   },
@@ -279,12 +273,6 @@
   },
   "captchaTabTitle": {
     "message": "Captcha"
-  },
-  "healthReportIfRepeats": {
-    "message": "Ça continue ?"
-  },
-  "healthReportIt": {
-    "message": "Signaler"
   },
   "healthRetry": {
     "message": "Réessayer"
@@ -531,36 +519,6 @@
   "promptNotNow": {
     "message": "Plus tard"
   },
-  "reviewPromptReport": {
-    "message": "Un souci ? Signalez-le"
-  },
-  "sponsorCardTitle_one": {
-    "message": "Il a récupéré $COUNT$ jeu pour vous",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "1"
-      }
-    }
-  },
-  "sponsorCardTitle_other": {
-    "message": "Il a récupéré $COUNT$ jeux pour vous",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "20"
-      }
-    }
-  },
-  "sponsorCardBody": {
-    "message": "Gratuit et développé sur mon temps libre. Vos dons permettent de le maintenir à jour quand les boutiques changent."
-  },
-  "sponsorCardButton": {
-    "message": "Faire un don dès 2 $$ US"
-  },
-  "footerContact": {
-    "message": "Contact"
-  },
   "badgeUpdated": {
     "message": "MàJ"
   },
@@ -604,20 +562,9 @@
   "whatsNewGotIt": {
     "message": "Compris"
   },
-  "whatsNewReadMore": {
-    "message": "En savoir plus"
-  },
-  "welcomeTitle": {
-    "message": "Comment fonctionne Free Game Claimer",
-    "description": "Title of the welcome card at the top of the popup, shown to fresh installs."
-  },
-  "welcomeText": {
-    "message": "Il récupère les jeux gratuits avec les comptes des boutiques sur lesquels vous êtes connecté dans ce navigateur. Si vous êtes déjà connecté, il n'y a rien à faire.",
-    "description": "Body of the welcome card: explains that claiming uses the store accounts already signed in in this browser."
-  },
   "welcomeFirstClaimAt": {
     "message": "Première récupération à $TIME$",
-    "description": "Status line on the welcome card: the first claim runs today at this time. $TIME$ is a clock time.",
+    "description": "Line at the top of the popup while a fresh install waits for its first claim: the first claim runs today at this time. $TIME$ is a clock time.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -627,7 +574,7 @@
   },
   "welcomeFirstClaimTomorrow": {
     "message": "Première récupération demain à $TIME$",
-    "description": "Status line on the welcome card: the first claim runs tomorrow at this time. $TIME$ is a clock time.",
+    "description": "Line at the top of the popup while a fresh install waits for its first claim: the first claim runs tomorrow at this time. $TIME$ is a clock time.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -637,22 +584,104 @@
   },
   "welcomeFirstClaimSoon": {
     "message": "La première récupération démarre dans un instant",
-    "description": "Status line on the welcome card: the first claim's time has come and it starts any moment."
+    "description": "Line at the top of the popup while a fresh install waits for its first claim: the first claim's time has come and it starts any moment."
   },
   "welcomeFirstClaimRunning": {
     "message": "Première récupération en cours…",
-    "description": "Status line on the welcome card while a claiming run is going."
+    "description": "Line at the top of the popup while a fresh install waits for its first claim while a claiming run is going."
   },
   "welcomeAutoClaimOff": {
     "message": "La récupération auto est désactivée : appuyez sur Récupérer pour récupérer.",
-    "description": "Status line on the welcome card when the Auto-claim switch is off. Names the Claim now button."
+    "description": "Line at the top of the popup while a fresh install waits for its first claim when the Auto-claim switch is off. Names the Claim now button."
   },
-  "welcomeGotIt": {
-    "message": "Compris",
-    "description": "Button on the welcome card that dismisses it."
+  "connectionsSignedOut": {
+    "message": "Déconnecté"
   },
-  "welcomeHowItWorks": {
-    "message": "Comment ça marche",
-    "description": "Link on the welcome card to the setup page on the website. Shares a row with the buttons: keep it short."
+  "connectionsUnchecked": {
+    "message": "Pas encore vérifié"
+  },
+  "connectionsAccessGranted": {
+    "message": "Accès au site autorisé"
+  },
+  "connectionsAccessMissing": {
+    "message": "Pas d’accès au site"
+  },
+  "connectionsSignInPage": {
+    "message": "Page de connexion"
+  },
+  "connectionsNote": {
+    "message": "Seules les boutiques où l’extension récupère des jeux sont listées. Lister tous les sites où votre navigateur est connecté demanderait l’autorisation de lire les cookies de tous les sites, que l’extension ne demande volontairement pas."
+  },
+  "claimsPeriodLabel": {
+    "message": "Période"
+  },
+  "claimsPeriodDaily": {
+    "message": "Jour"
+  },
+  "claimsPeriodWeekly": {
+    "message": "Semaine"
+  },
+  "claimsPeriodMonthly": {
+    "message": "Mois"
+  },
+  "claimsPeriodYearly": {
+    "message": "Année"
+  },
+  "claimsPrevious": {
+    "message": "Période précédente"
+  },
+  "claimsNext": {
+    "message": "Période suivante"
+  },
+  "claimsClaimed": {
+    "message": "Récupérés"
+  },
+  "claimsNotClaimed": {
+    "message": "Non récupérés"
+  },
+  "claimsCodesToRedeem": {
+    "message": "Codes à utiliser"
+  },
+  "claimsEmpty": {
+    "message": "Rien de récupéré ni de manqué sur cette période."
+  },
+  "claimsCodePending": {
+    "message": "Code à utiliser"
+  },
+  "claimsCodeRedeemed": {
+    "message": "Code utilisé"
+  },
+  "claimsRedeem": {
+    "message": "Utiliser"
+  },
+  "claimsMarkRedeemed": {
+    "message": "Marquer utilisé"
+  },
+  "claimsRedeemCopiesCode": {
+    "message": "Utiliser copie le code : collez-le sur la page."
+  },
+  "historyReasonUnconfirmed": {
+    "message": "La page de la boutique n’a pas confirmé la récupération"
+  },
+  "historyReasonSignedOut": {
+    "message": "Pas connecté à la boutique"
+  },
+  "historyReasonCaptcha": {
+    "message": "Un captcha n’a pas été résolu"
+  },
+  "historyReasonAction": {
+    "message": "La page de la boutique attendait une action de votre part"
+  },
+  "historyReasonUnfinished": {
+    "message": "La récupération n’a pas abouti"
+  },
+  "historyReasonFailed": {
+    "message": "La récupération a échoué"
+  },
+  "historyReasonLinkRequired": {
+    "message": "Amazon a demandé de lier le compte de la boutique"
+  },
+  "historyReasonEnded": {
+    "message": "L’offre a pris fin avant d’être récupérée"
   }
 }

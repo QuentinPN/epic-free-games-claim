@@ -1,0 +1,222 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it } from 'vitest';
+import { fakeBrowser } from 'wxt/testing';
+import { Platforms } from '@/entrypoints/enums/platforms.ts';
+import { getStorageItem } from '@/entrypoints/hooks/useStorage.ts';
+import {
+    applyClaimUpdates,
+    CLAIM_HISTORY_KEY,
+    CLAIM_HISTORY_MAX_ENTRIES,
+    ClaimHistoryEntry,
+    ClaimHistoryUpdate,
+    endedOfferUpdates,
+    entriesInPeriod,
+    parseClaimHistoryUpdates,
+    periodRange,
+    recordClaimHistory,
+    redeemLink,
+} from './claimHistory.ts';
+
+const EARLIER = new Date('2026-12-01T10:00:00.000Z');
+const LATER = new Date('2026-12-02T10:00:00.000Z');
+
+const EPIC_GAME = 'https://store.epicgames.com/en-US/p/some-game';
+
+function apply(history: readonly ClaimHistoryEntry[], update: ClaimHistoryUpdate, now: Date = LATER) {
+    return applyClaimUpdates(history, [update], now);
+}
+
+function seed(update: ClaimHistoryUpdate): readonly ClaimHistoryEntry[] {
+    return apply([], update, EARLIER);
+}
+
+describe('applyClaimUpdates', () => {
+    it('updates a game in place when its claim tab later confirms it', () => {
+        const opened = seed({ platform: Platforms.Epic, url: EPIC_GAME, title: 'Some Game', status: 'notClaimed', reason: 'historyReasonUnconfirmed' });
+
+        const history = apply(opened, { platform: Platforms.Epic, url: 'https://store.epicgames.com/p/some-game?x=1', status: 'claimed' });
+
+        expect(history).toHaveLength(1);
+        expect(history[0]).toMatchObject({ title: 'Some Game', status: 'claimed', firstSeenAt: EARLIER.toISOString(), updatedAt: LATER.toISOString() });
+        expect(history[0].reason).toBeUndefined();
+    });
+
+    it('treats an Amazon offer on a regional Luna site and its success page as the same game', () => {
+        const opened = seed({ platform: Platforms.PrimeGaming, url: 'https://luna.amazon.com/claims/game/dp/amzn1.x', title: 'Offer', status: 'notClaimed', reason: 'historyReasonUnconfirmed' });
+
+        const history = apply(opened, { platform: Platforms.PrimeGaming, url: 'https://luna.amazon.fr/claims/game/dp/amzn1.x/details', status: 'claimed' });
+
+        expect(history.map((entry) => entry.status)).toEqual(['claimed']);
+    });
+
+    it('keeps a claimed game claimed when a later report says otherwise', () => {
+        const claimed = seed({ platform: Platforms.Epic, url: EPIC_GAME, title: 'Some Game', status: 'claimed' });
+
+        const history = apply(claimed, { platform: Platforms.Epic, url: EPIC_GAME, status: 'notClaimed', reason: 'historyReasonCaptcha' });
+
+        expect(history[0].status).toBe('claimed');
+    });
+
+    it('keeps a pending code pending when a later report fails for another reason', () => {
+        const pending = seed({ code: 'KEY-1', platform: Platforms.IndieGala, url: 'https://store.steampowered.com/account/registerkey?key=KEY-1', title: 'Key', status: 'codePending', reason: 'pendingReasonSteamFailed' });
+
+        const history = apply(pending, { code: 'KEY-1', status: 'notClaimed', reason: 'historyReasonEnded' });
+
+        expect(history[0].status).toBe('codePending');
+    });
+
+    it('finds a code by the code alone, as a redeem page reports it', () => {
+        const offer = seed({ platform: Platforms.PrimeGaming, url: 'https://luna.amazon.com/claims/game/dp/amzn1.x/details', title: 'Offer', status: 'codePending', code: 'GOG-CODE', redeemPlatform: 'GOG' });
+
+        const history = apply(offer, { code: 'GOG-CODE', status: 'codeRedeemed' });
+
+        expect(history).toHaveLength(1);
+        expect(history[0]).toMatchObject({ title: 'Offer', status: 'codeRedeemed', code: 'GOG-CODE' });
+    });
+
+    it('adds nothing for an unknown game reported without a title', () => {
+        expect(apply([], { platform: Platforms.Steam, url: 'https://store.steampowered.com/app/10/', status: 'claimed' })).toEqual([]);
+        expect(apply([], { code: 'UNKNOWN', status: 'codeRedeemed' })).toEqual([]);
+    });
+
+    it(`keeps the ${CLAIM_HISTORY_MAX_ENTRIES} most recently updated entries`, () => {
+        const updates: ClaimHistoryUpdate[] = Array.from({ length: CLAIM_HISTORY_MAX_ENTRIES + 1 }, (_, i) => (
+            { platform: Platforms.Steam, url: `https://store.steampowered.com/app/${i}/`, title: `Game ${i}`, status: 'claimed' }
+        ));
+
+        const history = applyClaimUpdates([], updates, LATER);
+
+        expect(history).toHaveLength(CLAIM_HISTORY_MAX_ENTRIES);
+        expect(history.some((entry) => entry.title === 'Game 0')).toBe(false);
+        expect(history.some((entry) => entry.title === `Game ${CLAIM_HISTORY_MAX_ENTRIES}`)).toBe(true);
+    });
+});
+
+describe('endedOfferUpdates', () => {
+    it('marks a tried game the store no longer lists as ended, leaving a claimed one claimed', () => {
+        const triedA = 'https://store.epicgames.com/en-US/p/game-a';
+        const triedB = 'https://store.epicgames.com/en-US/p/game-b';
+        const stillListed = 'https://store.epicgames.com/en-US/p/game-c';
+        const history = applyClaimUpdates([], [
+            { platform: Platforms.Epic, url: triedA, title: 'A', status: 'notClaimed', reason: 'historyReasonUnconfirmed' },
+            { platform: Platforms.Epic, url: triedB, title: 'B', status: 'claimed' },
+            { platform: Platforms.Epic, url: stillListed, title: 'C', status: 'notClaimed', reason: 'historyReasonCaptcha' },
+        ], EARLIER);
+
+        const ended = applyClaimUpdates(history, endedOfferUpdates(Platforms.Epic, [triedA, triedB, stillListed], [{ link: stillListed, title: 'C' }]), LATER);
+
+        expect(Object.fromEntries(ended.map((entry) => [entry.title, entry.reason ?? entry.status]))).toEqual({
+            A: 'historyReasonEnded',
+            B: 'claimed',
+            C: 'historyReasonCaptcha',
+        });
+    });
+});
+
+describe('parseClaimHistoryUpdates', () => {
+    it('drops reports with an unknown status and fields of the wrong kind', () => {
+        const updates = parseClaimHistoryUpdates([
+            { platform: Platforms.Steam, url: 'https://store.steampowered.com/app/1/', status: 'claimed', reason: 'extName' },
+            { platform: Platforms.Steam, status: 'stolen' },
+            'claimed',
+        ]);
+
+        expect(updates).toEqual([{ platform: Platforms.Steam, url: 'https://store.steampowered.com/app/1/', status: 'claimed' }]);
+    });
+});
+
+describe('recordClaimHistory', () => {
+    beforeEach(() => {
+        fakeBrowser.reset();
+    });
+
+    it('keeps both of two reports that arrive at once', async () => {
+        await Promise.all([
+            recordClaimHistory({ platform: Platforms.Steam, url: 'https://store.steampowered.com/app/1/', title: 'One', status: 'claimed' }),
+            recordClaimHistory({ platform: Platforms.Steam, url: 'https://store.steampowered.com/app/2/', title: 'Two', status: 'claimed' }),
+        ]);
+
+        const stored = await getStorageItem<ClaimHistoryEntry[]>(CLAIM_HISTORY_KEY);
+        expect(stored?.map((entry) => entry.title).sort()).toEqual(['One', 'Two']);
+    });
+});
+
+describe('periodRange', () => {
+    // Local time throughout, as the popup shows it.
+    const day = (year: number, month: number, date: number) => new Date(year, month - 1, date);
+
+    it.each([
+        ['a Thursday', day(2026, 12, 10), day(2026, 12, 7)],
+        ['a Sunday, the last day of its week', new Date(2026, 11, 13, 23, 59), day(2026, 12, 7)],
+        ['a Monday, the first day of a new week', day(2026, 12, 14), day(2026, 12, 14)],
+        ['New Year\'s Day, in a week that started the year before', day(2026, 1, 1), day(2025, 12, 29)],
+    ])('starts the week of %s on Monday', (_label, now, monday) => {
+        const range = periodRange('weekly', now);
+
+        expect(range.start).toEqual(monday);
+        expect(range.end).toEqual(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7));
+    });
+
+    it.each([
+        ['daily', -1, day(2025, 12, 31), day(2026, 1, 1)],
+        ['weekly', -1, day(2025, 12, 22), day(2025, 12, 29)],
+        ['monthly', -1, day(2025, 12, 1), day(2026, 1, 1)],
+        ['yearly', -1, day(2025, 1, 1), day(2026, 1, 1)],
+        ['monthly', 0, day(2026, 1, 1), day(2026, 2, 1)],
+        ['yearly', 0, day(2026, 1, 1), day(2027, 1, 1)],
+    ] as const)('moves %s periods back across the new year (offset %i)', (period, offset, start, end) => {
+        expect(periodRange(period, new Date(2026, 0, 1, 12), offset)).toEqual({ start, end });
+    });
+});
+
+describe('entriesInPeriod', () => {
+    it('counts an entry by when it last changed, from the period\'s first moment up to the next period\'s', () => {
+        const range = periodRange('daily', new Date(2026, 11, 10, 12));
+        const at = (date: Date, title: string): ClaimHistoryEntry => ({
+            platform: Platforms.Steam, gameId: title, title, url: '', status: 'claimed',
+            firstSeenAt: date.toISOString(), updatedAt: date.toISOString(),
+        });
+        const entries = [
+            at(new Date(2026, 11, 9, 23, 59, 59), 'day before'),
+            at(new Date(2026, 11, 10, 0, 0, 0), 'first moment'),
+            at(new Date(2026, 11, 10, 23, 59, 59), 'last moment'),
+            at(new Date(2026, 11, 11, 0, 0, 0), 'next day'),
+        ];
+
+        expect(entriesInPeriod(entries, range).map((entry) => entry.title)).toEqual(['last moment', 'first moment']);
+    });
+});
+
+describe('redeemLink', () => {
+    it.each([
+        ['Steam, on its activation page', { code: 'AAAA-BBBB', redeemPlatform: 'Steam' as const },
+            { url: 'https://store.steampowered.com/account/registerkey?key=AAAA-BBBB', isPrefilled: true }],
+        ['GOG, in its redeem page\'s path', { code: 'GOG 1/2', redeemPlatform: 'GOG' as const },
+            { url: 'https://www.gog.com/redeem/GOG%201%2F2', isPrefilled: true }],
+        ['Microsoft, through the extension\'s redeem script', { code: 'MS-1', redeemPlatform: 'Windows' as const, title: 'Game' },
+            { url: 'https://account.microsoft.com/billing/redeem?extCode=MS-1&extTitle=Game', isPrefilled: true }],
+        ['Legacy Games, through the link its claim built', { code: 'LG-1', redeemPlatform: 'Legacy' as const, redeemUrl: 'https://promo.legacygames.com/x?extCode=LG-1' },
+            { url: 'https://promo.legacygames.com/x?extCode=LG-1', isPrefilled: true }],
+        ['a key for another store, on the page it was kept with', { code: 'OTHER', redeemPlatform: 'IndieGala' as const, redeemUrl: 'https://www.indiegala.com/gift-bundle/1' },
+            { url: 'https://www.indiegala.com/gift-bundle/1', isPrefilled: false }],
+    ])('opens a code for %s', (_label, entry, expected) => {
+        expect(redeemLink({ title: 'Game', ...entry })).toEqual(expected);
+    });
+
+    it('has nowhere to go without a known store or page', () => {
+        expect(redeemLink({ title: 'Game', code: 'X' })).toBeNull();
+    });
+
+    it('evicts other entries before an unredeemed pending code', () => {
+        const pending: ClaimHistoryUpdate = { code: 'KEY-1', platform: Platforms.IndieGala, url: 'https://store.steampowered.com/account/registerkey?key=KEY-1', title: 'Key', status: 'codePending' };
+        const others: ClaimHistoryUpdate[] = Array.from({ length: CLAIM_HISTORY_MAX_ENTRIES }, (_, i) => (
+            { platform: Platforms.Steam, url: `https://store.steampowered.com/app/${i}/`, title: `Game ${i}`, status: 'claimed' }
+        ));
+
+        const history = applyClaimUpdates([], [pending, ...others], LATER);
+
+        expect(history).toHaveLength(CLAIM_HISTORY_MAX_ENTRIES);
+        expect(history.some((entry) => entry.code === 'KEY-1')).toBe(true);
+        expect(history.some((entry) => entry.title === 'Game 0')).toBe(false);
+    });
+});

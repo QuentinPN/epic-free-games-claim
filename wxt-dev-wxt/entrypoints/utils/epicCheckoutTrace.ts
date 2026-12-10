@@ -2,7 +2,7 @@ import { scrubText } from "@/entrypoints/utils/diagnosticText.ts";
 
 // What an Epic claim tab did after clicking "Get" (see completePurchase in
 // epic.content.ts), and what the checkout showed when it stopped. It goes
-// with the claim's outcome as its note, so a problem report shows which step
+// with the claim's outcome as its note, so the log shows which step
 // Epic's checkout stalled on: from Epic's own labels (buttons, dialogs) and
 // the first part of a frame's path only. Never the page's other text, an
 // alert's included (it could name the account), or a query.

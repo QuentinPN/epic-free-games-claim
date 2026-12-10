@@ -72,7 +72,7 @@ export function isEpicUserCheck(state: EpicPageState): state is EpicUserCheck {
     return state.kind === "gate" || state.kind === "securityCheck";
 }
 
-// For a problem report (English, like the rest of the diagnostics): what the
+// For the claim's note (English, like the rest of the diagnostics): what the
 // page showed, from Epic's own labels and the page's title and path only.
 // Never the page's body text (Cloudflare's shows the user's IP address) or
 // its query (a checkout's purchase token).

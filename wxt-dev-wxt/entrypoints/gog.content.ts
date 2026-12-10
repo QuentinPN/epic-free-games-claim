@@ -10,6 +10,7 @@ import {extractRedeemCodeParam, extractRedeemTitleParam, findButtonByAnyText, se
 import {recordRedeemFallback, removePendingRedemption} from "@/entrypoints/utils/pendingRedemptions.ts";
 import {incrementCounter, realClick, wait, waitForElement, waitForPageLoad} from "@/entrypoints/utils/helpers.ts";
 import {runtimeContentScriptOptions} from "@/entrypoints/utils/runtimeContentScripts.ts";
+import {claimTabUpdate, noteClaimHistory} from "@/entrypoints/utils/claimHistory.ts";
 
 // Confirmed live: redeeming is two steps — "Continue" previews the code's
 // product, then a separate "Redeem" button actually adds it to the library.
@@ -161,11 +162,13 @@ export default defineContentScript({
             const outcome = await claimGiveaway();
             if (outcome === "unauthorized") {
                 await recordLoginState(Platforms.GOG, false);
+                await noteClaimHistory(claimTabUpdate(Platforms.GOG, location.href, "signedOut"));
                 await closeCurrentTab();
                 return;
             }
 
             await recordLoginState(Platforms.GOG, true);
+            await noteClaimHistory(claimTabUpdate(Platforms.GOG, location.href, outcome === "failed" ? "failed" : "claimed"));
             // "already-claimed" is a success for the user but not a new game, so
             // it must not inflate the claimed counter.
             if (outcome === "claimed") await incrementCounter();

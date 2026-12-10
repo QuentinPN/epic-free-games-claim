@@ -259,7 +259,7 @@ export default defineContentScript({
         // Anything but "Get" or "In Library" in the end. A check the user left
         // was reported when it showed, and an iOS giveaway is expected to have
         // no "Get" outside the EU; anything else is reported with what the
-        // page showed, for a problem report to tell why.
+        // page showed, to tell why.
         async function reportNoGetButton(page: EpicPageState) {
             if (isEpicUserCheck(page)) {
                 console.warn('[claimer] The user did not get past Epic\'s check; closing the tab ("Try again" in the popup reopens it)');
@@ -277,8 +277,8 @@ export default defineContentScript({
 
         // For the popup's health status (see health.ts); no problem means the
         // claim worked. The explanation goes as a message key, translated when
-        // the popup shows it, and a note on what the page showed goes with it
-        // for problem reports. Never throws: the tab must still close after it.
+        // the popup shows it, and a note on what the page showed goes with it.
+        // Never throws: the tab must still close after it.
         async function reportHealth(problem?: HealthProblem, detailKey?: HealthDetailKey, note?: string) {
             try {
                 await browser.runtime.sendMessage({

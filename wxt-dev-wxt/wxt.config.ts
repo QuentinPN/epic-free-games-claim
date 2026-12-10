@@ -21,12 +21,9 @@ const GECKO_SETTINGS: GeckoSettings = {
   // needs Firefox 113.
   strict_min_version: '113.0',
   // Firefox 140+ shows this at install. "none": FGC needs no data collected
-  // for its operation. Two things do leave the browser, and the AMO reviewer
-  // notes name them: a Legacy Games email the user typed, which goes only into
-  // Legacy Games' own redeem form, and the version and browser in the uninstall
-  // page's address. On Firefox the problem report copies its diagnostics to
-  // the clipboard instead of putting them in the form's address
-  // (utils/problemReport.ts).
+  // for its operation. One thing leaves the browser, and the AMO reviewer
+  // notes name it: a Legacy Games email the user typed, which goes only into
+  // Legacy Games' own redeem form.
   data_collection_permissions: {
     required: ['none'],
   },

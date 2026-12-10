@@ -32,12 +32,6 @@
   "headerClaimingStatus": {
     "message": "Đang nhận…"
   },
-  "sponsorPill": {
-    "message": "Quyên góp"
-  },
-  "sponsorPillTooltip": {
-    "message": "Quyên góp một lần hoặc hằng tháng. Từ 5 USD mỗi tháng, tên bạn sẽ có trong README."
-  },
   "tabsLabel": {
     "message": "Mục"
   },
@@ -46,6 +40,12 @@
   },
   "freeGamesTab": {
     "message": "Game miễn phí"
+  },
+  "connectionsTab": {
+    "message": "Tài khoản"
+  },
+  "claimsTab": {
+    "message": "Lịch sử"
   },
   "autoClaimSwitch": {
     "message": "Tự động nhận"
@@ -186,12 +186,6 @@
       }
     }
   },
-  "reportProblem": {
-    "message": "Báo lỗi này"
-  },
-  "reportProblemFooter": {
-    "message": "Báo lỗi"
-  },
   "dialogClose": {
     "message": "Đóng"
   },
@@ -279,12 +273,6 @@
   },
   "captchaTabTitle": {
     "message": "Captcha"
-  },
-  "healthReportIfRepeats": {
-    "message": "Vẫn lặp lại?"
-  },
-  "healthReportIt": {
-    "message": "Báo lỗi"
   },
   "healthRetry": {
     "message": "Thử lại"
@@ -531,36 +519,6 @@
   "promptNotNow": {
     "message": "Để sau"
   },
-  "reviewPromptReport": {
-    "message": "Không chạy? Báo lỗi"
-  },
-  "sponsorCardTitle_one": {
-    "message": "Đã nhận $COUNT$ game cho bạn",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "1"
-      }
-    }
-  },
-  "sponsorCardTitle_other": {
-    "message": "Đã nhận $COUNT$ game cho bạn",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "20"
-      }
-    }
-  },
-  "sponsorCardBody": {
-    "message": "Miễn phí và được làm trong thời gian rảnh của tôi. Các khoản quyên góp giúp tiện ích tiếp tục chạy khi các cửa hàng thay đổi."
-  },
-  "sponsorCardButton": {
-    "message": "Quyên góp từ 2 USD"
-  },
-  "footerContact": {
-    "message": "Liên hệ"
-  },
   "badgeUpdated": {
     "message": "Mới"
   },
@@ -604,20 +562,9 @@
   "whatsNewGotIt": {
     "message": "Đã hiểu"
   },
-  "whatsNewReadMore": {
-    "message": "Xem thêm"
-  },
-  "welcomeTitle": {
-    "message": "Free Game Claimer hoạt động thế nào",
-    "description": "Title of the welcome card at the top of the popup, shown to fresh installs."
-  },
-  "welcomeText": {
-    "message": "Tiện ích nhận game miễn phí bằng các tài khoản cửa hàng bạn đã đăng nhập trên trình duyệt này. Nếu bạn đã đăng nhập, bạn không cần làm gì cả.",
-    "description": "Body of the welcome card: explains that claiming uses the store accounts already signed in in this browser."
-  },
   "welcomeFirstClaimAt": {
     "message": "Lần nhận đầu tiên lúc $TIME$",
-    "description": "Status line on the welcome card: the first claim runs today at this time. $TIME$ is a clock time.",
+    "description": "Line at the top of the popup while a fresh install waits for its first claim: the first claim runs today at this time. $TIME$ is a clock time.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -627,7 +574,7 @@
   },
   "welcomeFirstClaimTomorrow": {
     "message": "Lần nhận đầu tiên vào ngày mai lúc $TIME$",
-    "description": "Status line on the welcome card: the first claim runs tomorrow at this time. $TIME$ is a clock time.",
+    "description": "Line at the top of the popup while a fresh install waits for its first claim: the first claim runs tomorrow at this time. $TIME$ is a clock time.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -637,22 +584,104 @@
   },
   "welcomeFirstClaimSoon": {
     "message": "Lần nhận đầu tiên sẽ bắt đầu ngay",
-    "description": "Status line on the welcome card: the first claim's time has come and it starts any moment."
+    "description": "Line at the top of the popup while a fresh install waits for its first claim: the first claim's time has come and it starts any moment."
   },
   "welcomeFirstClaimRunning": {
     "message": "Đang nhận lần đầu…",
-    "description": "Status line on the welcome card while a claiming run is going."
+    "description": "Line at the top of the popup while a fresh install waits for its first claim while a claiming run is going."
   },
   "welcomeAutoClaimOff": {
     "message": "Tự động nhận đang tắt: bấm Nhận ngay để nhận.",
-    "description": "Status line on the welcome card when the Auto-claim switch is off. Names the Claim now button."
+    "description": "Line at the top of the popup while a fresh install waits for its first claim when the Auto-claim switch is off. Names the Claim now button."
   },
-  "welcomeGotIt": {
-    "message": "Đã hiểu",
-    "description": "Button on the welcome card that dismisses it."
+  "connectionsSignedOut": {
+    "message": "Chưa đăng nhập"
   },
-  "welcomeHowItWorks": {
-    "message": "Cách hoạt động",
-    "description": "Link on the welcome card to the setup page on the website. Shares a row with the buttons: keep it short."
+  "connectionsUnchecked": {
+    "message": "Chưa kiểm tra"
+  },
+  "connectionsAccessGranted": {
+    "message": "Đã cho phép truy cập trang"
+  },
+  "connectionsAccessMissing": {
+    "message": "Chưa có quyền truy cập trang"
+  },
+  "connectionsSignInPage": {
+    "message": "Trang đăng nhập"
+  },
+  "connectionsNote": {
+    "message": "Chỉ liệt kê các cửa hàng mà tiện ích nhận game. Muốn liệt kê mọi trang web mà trình duyệt đang đăng nhập thì cần quyền đọc cookie trên mọi trang, quyền mà tiện ích cố ý không xin."
+  },
+  "claimsPeriodLabel": {
+    "message": "Khoảng thời gian"
+  },
+  "claimsPeriodDaily": {
+    "message": "Ngày"
+  },
+  "claimsPeriodWeekly": {
+    "message": "Tuần"
+  },
+  "claimsPeriodMonthly": {
+    "message": "Tháng"
+  },
+  "claimsPeriodYearly": {
+    "message": "Năm"
+  },
+  "claimsPrevious": {
+    "message": "Khoảng trước"
+  },
+  "claimsNext": {
+    "message": "Khoảng sau"
+  },
+  "claimsClaimed": {
+    "message": "Đã nhận"
+  },
+  "claimsNotClaimed": {
+    "message": "Chưa nhận được"
+  },
+  "claimsCodesToRedeem": {
+    "message": "Mã cần đổi"
+  },
+  "claimsEmpty": {
+    "message": "Không có game nào được nhận hay bị lỡ trong khoảng này."
+  },
+  "claimsCodePending": {
+    "message": "Mã cần đổi"
+  },
+  "claimsCodeRedeemed": {
+    "message": "Đã đổi mã"
+  },
+  "claimsRedeem": {
+    "message": "Đổi mã"
+  },
+  "claimsMarkRedeemed": {
+    "message": "Đánh dấu đã đổi"
+  },
+  "claimsRedeemCopiesCode": {
+    "message": "Đổi mã sẽ sao chép mã: hãy dán vào trang."
+  },
+  "historyReasonUnconfirmed": {
+    "message": "Trang cửa hàng chưa xác nhận đã nhận"
+  },
+  "historyReasonSignedOut": {
+    "message": "Chưa đăng nhập cửa hàng"
+  },
+  "historyReasonCaptcha": {
+    "message": "Captcha chưa được giải"
+  },
+  "historyReasonAction": {
+    "message": "Trang cửa hàng đang chờ bạn thao tác"
+  },
+  "historyReasonUnfinished": {
+    "message": "Việc nhận chưa hoàn tất"
+  },
+  "historyReasonFailed": {
+    "message": "Nhận thất bại"
+  },
+  "historyReasonLinkRequired": {
+    "message": "Amazon yêu cầu liên kết tài khoản cửa hàng"
+  },
+  "historyReasonEnded": {
+    "message": "Đợt tặng đã kết thúc trước khi nhận được"
   }
 }

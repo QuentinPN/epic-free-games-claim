@@ -1,6 +1,8 @@
+import { browser } from "wxt/browser";
 import { Platforms } from "@/entrypoints/enums/platforms.ts";
 import { setStorageItem } from "@/entrypoints/hooks/useStorage.ts";
 import { wait } from "@/entrypoints/utils/helpers.ts";
+import { isLunaRegionalHost } from "@/entrypoints/utils/optionalAccess.ts";
 
 // `null` means "the page gave us no usable signal" — it is NOT "logged out".
 // Keeping the two apart is the whole point of this module: a failed read must
@@ -20,6 +22,37 @@ export const LOGIN_STATE_KEYS: Record<Platforms, string> = {
 // account without Prime can't, and must not read as a plain "Logged in" in
 // the popup as if all were fine. Unset means not known yet.
 export const PRIME_MEMBERSHIP_KEY = "primeGamingHasPrime";
+
+// Each store's sign-in page, for the popup's "Log in" links: they only open
+// it, and the store's own page (or the popup's sign-in recheck) records the
+// state. Confirmed live: Epic's plain login page sends an already signed-in
+// user to their account page, where no content script runs; redirected to
+// the store, epic.content.ts sees the session and records it (which also
+// lifts the background's "signed out" pause on claiming).
+const LOGIN_URLS: Record<Platforms, string> = {
+    [Platforms.Epic]: "https://www.epicgames.com/id/login?redirectUrl=https%3A%2F%2Fstore.epicgames.com%2Fen-US%2F",
+    [Platforms.Steam]: "https://store.steampowered.com/login/",
+    [Platforms.GOG]: "https://www.gog.com/en",
+    [Platforms.IndieGala]: "https://www.indiegala.com/login",
+    [Platforms.PrimeGaming]: "https://gaming.amazon.com/home",
+};
+
+// Prime Gaming signs in on the user's own Luna site, once known: a .com page
+// can't see a session on e.g. amazon.de, and Amazon's redirect there isn't
+// consistent.
+export function storeLoginUrl(platform: Platforms, lunaRegionalHost?: string | null): string {
+    if (platform === Platforms.PrimeGaming && isLunaRegionalHost(lunaRegionalHost)) {
+        return `https://${lunaRegionalHost}/claims/home`;
+    }
+    return LOGIN_URLS[platform];
+}
+
+// The popup asks the background to look for sign-ins GOG, IndieGala and
+// Prime Gaming can't report from their own pages (throttled there). Nothing
+// listens during tests or an extension reload.
+export function requestLoginRecheck(): void {
+    browser.runtime.sendMessage({ target: "background", action: "recheckLogins" }).catch(() => {});
+}
 
 export async function recordPrimeMembership(hasPrime: boolean): Promise<void> {
     await setStorageItem(PRIME_MEMBERSHIP_KEY, hasPrime);

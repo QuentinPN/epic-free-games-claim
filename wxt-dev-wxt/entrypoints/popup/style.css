@@ -1,6 +1,6 @@
 /* Free Game Claimer popup. Dark in every OS theme: one bold element (the
-   header with the Donate button), then quiet, left-aligned groups. Chrome caps a
-   popup at 600 px, so the Settings tab with a prompt card has to fit in that. */
+   header), then quiet, left-aligned groups. Chrome caps a popup at 600 px, so
+   the Settings tab with a prompt card has to fit in that. */
 
 :root {
   --bg: #1f2023;
@@ -18,13 +18,7 @@
   --on-brand: #0d2a10;
   --warn: #f0ad4e;
   --danger: #ef6b65;
-  /* Contrast (WCAG AA, 4.5:1): white on --sponsor 5.1, --sponsor-text on
-     --sponsor-soft 4.9, --faint on --surface 4.9. */
-  --sponsor: #bf3989;
-  --sponsor-dark: #a62d73;
-  --sponsor-text: #ec8bc0;
-  --sponsor-soft: rgba(219, 97, 162, 0.16);
-  --sponsor-line: rgba(219, 97, 162, 0.45);
+  /* Contrast (WCAG AA, 4.5:1): --faint on --surface 4.9. */
   --radius: 6px;
   --radius-sm: 4px;
 
@@ -144,29 +138,6 @@ select {
   color: var(--warn);
 }
 
-.sponsor-button {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border: 1px solid var(--sponsor-line);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.sponsor-button svg {
-  flex: none;
-  color: var(--sponsor-text);
-}
-
-.sponsor-button:hover {
-  color: var(--text);
-  background: var(--sponsor-soft);
-}
-
 /* ---------- Tabs ---------- */
 
 .tabs {
@@ -176,7 +147,8 @@ select {
 
 .tabs button {
   flex: 1;
-  padding: 9px 0 7px;
+  min-width: 0;
+  padding: 9px 2px 7px;
   border: none;
   border-bottom: 2px solid transparent;
   background: none;
@@ -594,12 +566,6 @@ button.health-status:hover {
   user-select: text;
 }
 
-.health-dialog__report {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
 .health-dialog__actions {
   display: flex;
   flex-wrap: wrap;
@@ -628,7 +594,7 @@ button.health-status:hover {
   color: var(--muted);
 }
 
-/* Wraps: a link that doesn't fit drops to its own line. */
+/* Wraps: an action that doesn't fit drops to its own line. */
 .prompt-actions {
   display: flex;
   flex-wrap: wrap;
@@ -640,48 +606,14 @@ button.health-status:hover {
   flex: 1;
 }
 
-.prompt-link {
-  flex: none;
-  color: var(--faint);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.prompt-link:hover {
-  color: var(--text);
-  text-decoration: underline;
-}
-
-.sponsor-card {
-  border-color: var(--sponsor-line);
-}
-
-.prompt-count {
-  color: var(--sponsor-text);
-  font-weight: 700;
-}
-
-.prompt-actions .btn-sponsor {
-  flex: 1.5;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: var(--sponsor);
-  color: #fff;
-}
-
-.prompt-actions .btn-sponsor:hover {
-  background: var(--sponsor-dark);
-}
-
 /* A green border marks news, not an ask. */
 .whats-new-card {
   border-color: var(--brand-line);
 }
 
-/* A status line under a card's text. */
-.welcome-status {
+/* The line shown while a fresh install waits for its first claim. */
+.first-claim-note {
+  margin: 10px 12px 0;
   font-size: 12px;
   color: var(--muted);
 }
@@ -921,33 +853,157 @@ button.health-status:hover {
   border-color: var(--brand);
 }
 
-/* ---------- Footer ---------- */
+/* ---------- Connections ---------- */
 
-.app-footer {
+/* A store's name, then its states, then its sign-in link; the states and
+   link move to a second line, flush right, when they don't fit. */
+.connection-row {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 22px;
+}
+
+.connection-row + .connection-row {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.connection-name {
+  flex: 1;
+  min-width: max-content;
+  font-weight: 600;
+}
+
+.connection-state,
+.connection-access {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.connection-state.signedOut,
+.connection-state.accountWarning,
+.connection-access.missing {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.connection-link {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ---------- Claims ---------- */
+
+.period-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.period-label {
+  font-weight: 600;
+  text-align: center;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  gap: 14px;
-  padding: 0 12px 8px;
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  cursor: pointer;
 }
 
-.app-footer a {
+.icon-button:not(:disabled):hover {
+  border-color: var(--brand);
+}
+
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.claims-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+
+.claims-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding: 6px 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.claims-stats dt {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.claims-stats dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.claims-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.claims-store {
+  display: flex;
+  flex-direction: column;
+}
+
+.claims-store-name {
+  margin: 0 0 2px;
   color: var(--faint);
   font-size: 12px;
+  font-weight: 600;
 }
 
-.app-footer a:hover {
+.claim-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+}
+
+.claim-row + .claim-row {
+  border-top: 1px solid var(--line);
+}
+
+.claim-title {
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.claim-title a {
   color: var(--text);
+}
+
+.claim-title a:hover {
   text-decoration: underline;
 }
 
-.app-footer .link-button {
-  color: var(--faint);
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.app-footer .link-button:hover {
-  color: var(--text);
-  text-decoration: underline;
+.claim-actions {
+  margin: 4px 0 0;
 }

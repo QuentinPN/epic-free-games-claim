@@ -3,7 +3,7 @@ import LoginStatus from "@/entrypoints/components/LoginStatus.tsx";
 import HealthStatus from "@/entrypoints/components/HealthStatus.tsx";
 import { useStorage, useStorageValue } from "@/entrypoints/hooks/useStorage.ts";
 import { useOptionalAccess } from "@/entrypoints/hooks/useOptionalAccess.ts";
-import { LOGIN_STATE_KEYS, LoginState, PRIME_MEMBERSHIP_KEY } from "@/entrypoints/utils/loginState.ts";
+import { LOGIN_STATE_KEYS, LoginState, PRIME_MEMBERSHIP_KEY, storeLoginUrl } from "@/entrypoints/utils/loginState.ts";
 import { Platforms } from "@/entrypoints/enums/platforms.ts";
 import { EXTERNAL_PLATFORM_DEFAULTS, EXTERNAL_PLATFORM_STORAGE_KEYS } from "@/entrypoints/utils/primeGamingGiveaway.ts";
 import { PRIME_REGIONAL_HOST_KEY } from "@/entrypoints/utils/primeGamingApi.ts";
@@ -46,11 +46,7 @@ function PrimeGamingSettings() {
     const regionalHost = isLunaRegionalHost(storedRegionalHost) && !access.hasGroup(storedRegionalHost)
         ? storedRegionalHost
         : null;
-    // Signing in on the user's own Luna site: a .com page can't see a session
-    // on e.g. amazon.de, and Amazon's redirect there isn't consistent.
-    const primeLoginUrl = isLunaRegionalHost(storedRegionalHost)
-        ? `https://${storedRegionalHost}/claims/home`
-        : "https://gaming.amazon.com/home";
+    const primeLoginUrl = storeLoginUrl(Platforms.PrimeGaming, storedRegionalHost);
     const primeWarning = hasPrime === false
         ? { label: t("primeNoMembership"), title: t("primeNoMembershipTooltip") }
         : null;

@@ -1,5 +1,6 @@
 import { getStorageItem, setStorageItem } from "@/entrypoints/hooks/useStorage.ts";
 import type { MessageKey } from "@/entrypoints/utils/i18n.ts";
+import { noteClaimHistory, pendingRedemptionUpdate, redeemedCodeUpdate } from "@/entrypoints/utils/claimHistory.ts";
 
 // "Steam" is a key for Steam's activation page; "IndieGala" an entry whose
 // key couldn't be read, kept as the IndieGala page it's on.
@@ -47,8 +48,7 @@ export function pendingRedemptionKey(entry: PendingRedemption): string {
     return entry.code || entry.redeemUrl;
 }
 
-// Best-effort, and shared with problemReport.ts's Firefox report: clipboard
-// access from a backgrounded/unfocused claim tab can
+// Best-effort: clipboard access from a backgrounded/unfocused claim tab can
 // be denied by the browser regardless of permissions, so a failure here must
 // never be treated as the fallback itself failing — the storage record (and
 // the tab staying open) is what actually preserves the code either way.
@@ -86,11 +86,14 @@ export async function addPendingRedemption(entry: PendingRedemption): Promise<vo
     } catch (error: unknown) {
         console.error("[pendingRedemptions] failed to persist a pending redemption:", error);
     }
+    await noteClaimHistory(pendingRedemptionUpdate(entry));
 }
 
 export async function removePendingRedemption(code: string): Promise<void> {
     // An empty code would match every code-less entry (see recordMissingCode).
     if (!code) return;
+    // Every caller removes a code once it's redeemed (or the user says so).
+    await noteClaimHistory(redeemedCodeUpdate(code));
     try {
         const existing = (await getStorageItem<PendingRedemption[]>(PENDING_REDEMPTIONS_STORAGE_KEY)) ?? [];
         await setStorageItem(

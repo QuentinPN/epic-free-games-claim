@@ -32,12 +32,6 @@
   "headerClaimingStatus": {
     "message": "領取中…"
   },
-  "sponsorPill": {
-    "message": "捐款"
-  },
-  "sponsorPillTooltip": {
-    "message": "可單次或按月捐款。每月 $$5 起，你的名字會出現在 README 中。"
-  },
   "tabsLabel": {
     "message": "區段"
   },
@@ -46,6 +40,12 @@
   },
   "freeGamesTab": {
     "message": "免費遊戲"
+  },
+  "connectionsTab": {
+    "message": "帳戶"
+  },
+  "claimsTab": {
+    "message": "領取記錄"
   },
   "autoClaimSwitch": {
     "message": "自動領取"
@@ -186,12 +186,6 @@
       }
     }
   },
-  "reportProblem": {
-    "message": "回報此問題"
-  },
-  "reportProblemFooter": {
-    "message": "回報問題"
-  },
   "dialogClose": {
     "message": "關閉"
   },
@@ -279,12 +273,6 @@
   },
   "captchaTabTitle": {
     "message": "驗證碼"
-  },
-  "healthReportIfRepeats": {
-    "message": "一直出現？"
-  },
-  "healthReportIt": {
-    "message": "回報"
   },
   "healthRetry": {
     "message": "重試"
@@ -531,36 +519,6 @@
   "promptNotNow": {
     "message": "以後再說"
   },
-  "reviewPromptReport": {
-    "message": "無法使用？回報問題"
-  },
-  "sponsorCardTitle_one": {
-    "message": "它已為你領取了 $COUNT$ 款遊戲",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "1"
-      }
-    }
-  },
-  "sponsorCardTitle_other": {
-    "message": "它已為你領取了 $COUNT$ 款遊戲",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "20"
-      }
-    }
-  },
-  "sponsorCardBody": {
-    "message": "免費，由我利用業餘時間開發。你的捐款能讓它在商店改版後繼續運作。"
-  },
-  "sponsorCardButton": {
-    "message": "$$2 起捐款"
-  },
-  "footerContact": {
-    "message": "聯絡"
-  },
   "badgeUpdated": {
     "message": "新"
   },
@@ -604,20 +562,9 @@
   "whatsNewGotIt": {
     "message": "知道了"
   },
-  "whatsNewReadMore": {
-    "message": "了解詳情"
-  },
-  "welcomeTitle": {
-    "message": "Free Game Claimer 如何運作",
-    "description": "Title of the welcome card at the top of the popup, shown to fresh installs."
-  },
-  "welcomeText": {
-    "message": "它會使用你在此瀏覽器中已登入的商店帳號領取免費遊戲。如果你已經登入，就不需要任何操作。",
-    "description": "Body of the welcome card: explains that claiming uses the store accounts already signed in in this browser."
-  },
   "welcomeFirstClaimAt": {
     "message": "首次領取時間：$TIME$",
-    "description": "Status line on the welcome card: the first claim runs today at this time. $TIME$ is a clock time.",
+    "description": "Line at the top of the popup while a fresh install waits for its first claim: the first claim runs today at this time. $TIME$ is a clock time.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -627,7 +574,7 @@
   },
   "welcomeFirstClaimTomorrow": {
     "message": "首次領取時間：明天 $TIME$",
-    "description": "Status line on the welcome card: the first claim runs tomorrow at this time. $TIME$ is a clock time.",
+    "description": "Line at the top of the popup while a fresh install waits for its first claim: the first claim runs tomorrow at this time. $TIME$ is a clock time.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -637,22 +584,104 @@
   },
   "welcomeFirstClaimSoon": {
     "message": "首次領取即將開始",
-    "description": "Status line on the welcome card: the first claim's time has come and it starts any moment."
+    "description": "Line at the top of the popup while a fresh install waits for its first claim: the first claim's time has come and it starts any moment."
   },
   "welcomeFirstClaimRunning": {
     "message": "正在進行首次領取…",
-    "description": "Status line on the welcome card while a claiming run is going."
+    "description": "Line at the top of the popup while a fresh install waits for its first claim while a claiming run is going."
   },
   "welcomeAutoClaimOff": {
     "message": "自動領取已關閉：請按「立即領取」來領取。",
-    "description": "Status line on the welcome card when the Auto-claim switch is off. Names the Claim now button."
+    "description": "Line at the top of the popup while a fresh install waits for its first claim when the Auto-claim switch is off. Names the Claim now button."
   },
-  "welcomeGotIt": {
-    "message": "知道了",
-    "description": "Button on the welcome card that dismisses it."
+  "connectionsSignedOut": {
+    "message": "未登入"
   },
-  "welcomeHowItWorks": {
-    "message": "運作方式",
-    "description": "Link on the welcome card to the setup page on the website. Shares a row with the buttons: keep it short."
+  "connectionsUnchecked": {
+    "message": "尚未檢查"
+  },
+  "connectionsAccessGranted": {
+    "message": "已授權網站存取"
+  },
+  "connectionsAccessMissing": {
+    "message": "無網站存取權限"
+  },
+  "connectionsSignInPage": {
+    "message": "登入頁面"
+  },
+  "connectionsNote": {
+    "message": "這裡只列出本擴充功能領取遊戲的商店。要列出瀏覽器已登入的所有網站，需要讀取所有網站 Cookie 的權限，本擴充功能刻意不要求該權限。"
+  },
+  "claimsPeriodLabel": {
+    "message": "時間範圍"
+  },
+  "claimsPeriodDaily": {
+    "message": "每日"
+  },
+  "claimsPeriodWeekly": {
+    "message": "每週"
+  },
+  "claimsPeriodMonthly": {
+    "message": "每月"
+  },
+  "claimsPeriodYearly": {
+    "message": "每年"
+  },
+  "claimsPrevious": {
+    "message": "上一個時間範圍"
+  },
+  "claimsNext": {
+    "message": "下一個時間範圍"
+  },
+  "claimsClaimed": {
+    "message": "已領取"
+  },
+  "claimsNotClaimed": {
+    "message": "未領取"
+  },
+  "claimsCodesToRedeem": {
+    "message": "待兌換序號"
+  },
+  "claimsEmpty": {
+    "message": "此時間範圍內沒有領取或錯過的遊戲。"
+  },
+  "claimsCodePending": {
+    "message": "待兌換"
+  },
+  "claimsCodeRedeemed": {
+    "message": "已兌換"
+  },
+  "claimsRedeem": {
+    "message": "兌換"
+  },
+  "claimsMarkRedeemed": {
+    "message": "標記為已兌換"
+  },
+  "claimsRedeemCopiesCode": {
+    "message": "按「兌換」會複製序號：請貼到頁面中。"
+  },
+  "historyReasonUnconfirmed": {
+    "message": "商店頁面未確認領取"
+  },
+  "historyReasonSignedOut": {
+    "message": "未登入商店"
+  },
+  "historyReasonCaptcha": {
+    "message": "驗證碼未完成"
+  },
+  "historyReasonAction": {
+    "message": "商店頁面在等待你操作"
+  },
+  "historyReasonUnfinished": {
+    "message": "領取未完成"
+  },
+  "historyReasonFailed": {
+    "message": "領取失敗"
+  },
+  "historyReasonLinkRequired": {
+    "message": "Amazon 要求連結商店帳戶"
+  },
+  "historyReasonEnded": {
+    "message": "贈送活動在領取前已結束"
   }
 }

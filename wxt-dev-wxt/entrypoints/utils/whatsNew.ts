@@ -9,7 +9,6 @@ export const WHATS_NEW_VERSION = "4.0";
 // current one (see background's handleInstall), so only updates show the card;
 // an update never writes it, so a user whose storage predates it sees the card.
 export const WHATS_NEW_SEEN_KEY = "whatsNewSeen";
-export const WHATS_NEW_URL = "https://svitspindler.com/free-game-claimer#whats-new";
 
 export interface WhatsNewEnv {
     isFirefox: boolean;

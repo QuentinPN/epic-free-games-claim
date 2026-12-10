@@ -1,9 +1,8 @@
-import {setStorageItems} from "@/entrypoints/hooks/useStorage.ts";
+import {setStorageItem} from "@/entrypoints/hooks/useStorage.ts";
 
 export type ReviewPromptAnswer = 'rated' | 'dismissed';
 
 export const REVIEW_PROMPT_KEY = 'reviewPrompt';
-export const REVIEW_PROMPT_ANSWERED_AT_KEY = 'reviewPromptAnsweredAt';
 export const REVIEW_PROMPT_MIN_CLAIMED = 3;
 
 const CHROME_STORE_ID = 'mndghaafpgiinfecbbbcppppiblmjepk';
@@ -35,9 +34,8 @@ export function shouldShowReviewPrompt(claimedCount: number, answer: unknown, en
     return getReviewUrl(env) !== null;
 }
 
-// The timestamp (ms) feeds the sponsor milestone's gap after the review ask.
-export async function saveReviewAnswer(answer: ReviewPromptAnswer, now: number = Date.now()): Promise<void> {
-    await setStorageItems({[REVIEW_PROMPT_KEY]: answer, [REVIEW_PROMPT_ANSWERED_AT_KEY]: now});
+export async function saveReviewAnswer(answer: ReviewPromptAnswer): Promise<void> {
+    await setStorageItem(REVIEW_PROMPT_KEY, answer);
 }
 
 /**

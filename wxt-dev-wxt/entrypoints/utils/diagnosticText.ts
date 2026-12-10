@@ -1,6 +1,5 @@
-// Text that goes into a problem report (see problemReport.ts), which the
-// user posts publicly on GitHub: one line, short, and with nothing that looks
-// like an e-mail address or a link. A link's query can carry a checkout's
+// Text kept in the activity log and health notes: one line, short, and with
+// nothing that looks like an e-mail address or a link. A link's query can carry a checkout's
 // purchase token, and Epic's age check shows a per-account short link.
 export function scrubText(text: string, maxLength: number): string {
     const plain = text

@@ -111,7 +111,7 @@ describe('a claim tab\'s explanation', () => {
         .toEqual({ problem: 'captcha', detail: '', detailKey: 'healthEpicCaptcha', at: '2026-10-29T10:00:00.000Z' });
   });
 
-  // What the tab saw, for a problem report; the popup still shows the key's text.
+  // What the tab saw; the popup still shows the key's text.
   it('keeps the tab\'s note on what the page showed beside the key', async () => {
     const at = new Date('2026-11-30T10:00:00Z');
     await recordHealthError(Platforms.Epic, 'action', { key: 'healthEpicGate', note: 'Epic gate "Enter your date of birth to continue"' }, at, 'claim');
